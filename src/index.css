@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Cairo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Official PDF Paper Sheet — Always crisp white paper & dark ink regardless of app theme */
+.pdf-paper-sheet {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  box-sizing: border-box;
+}
+
+/* Dark Mode Core Theme overrides (only active on screen and strictly excluded from .pdf-paper-sheet) */
+@media screen {
+  .dark-mode {
+    background-color: #0F172A !important;
+    color: #F1F5F9 !important;
+  }
+
+  .dark-mode.min-h-screen {
+    background-color: #0B0F19 !important;
+  }
+
+  .dark-mode .bg-white:not(.pdf-paper-sheet):not(.pdf-paper-sheet *) {
+    background-color: #131B2E !important;
+    color: #F8FAFC !important;
+    border-color: #1E293B !important;
+  }
+
+  .dark-mode .bg-slate-50:not(.pdf-paper-sheet *) {
+    background-color: #0F172A !important;
+    color: #F1F5F9 !important;
+  }
+
+  .dark-mode .bg-slate-100:not(.pdf-paper-sheet *) {
+    background-color: #1E293B !important;
+    color: #F1F5F9 !important;
+  }
+
+  .dark-mode .bg-\[\#F8F9FA\]:not(.pdf-paper-sheet *) {
+    background-color: #0B0F19 !important;
+  }
+
+  .dark-mode .bg-\[\#E8EEF5\]:not(.pdf-paper-sheet *) {
+    background-color: #0B1120 !important;
+  }
+
+  .dark-mode .bg-\[\#F1F5F9\]:not(.pdf-paper-sheet *) {
+    background-color: #131B2E !important;
+    border-color: #1E293B !important;
+  }
+
+  .dark-mode input:not([type="checkbox"]):not([type="radio"]),
+  .dark-mode select,
+  .dark-mode textarea {
+    background-color: #0F172A !important;
+    color: #F8FAFC !important;
+    border-color: #1E293B !important;
+  }
+
+  .dark-mode input:not([type="checkbox"]):not([type="radio"]):focus,
+  .dark-mode select:focus,
+  .dark-mode textarea:focus {
+    background-color: #1E293B !important;
+    border-color: #FACC15 !important;
+    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2) !important;
+  }
+
+  .dark-mode .border-slate-150\/80:not(.pdf-paper-sheet *),
+  .dark-mode .border-slate-200:not(.pdf-paper-sheet *),
+  .dark-mode .border-slate-200\/60:not(.pdf-paper-sheet *),
+  .dark-mode .border-slate-200\/80:not(.pdf-paper-sheet *),
+  .dark-mode .border-slate-200\/90:not(.pdf-paper-sheet *),
+  .dark-mode .border-slate-100:not(.pdf-paper-sheet *) {
+    border-color: #1E293B !important;
+  }
+
+  .dark-mode .border-slate-350:not(.pdf-paper-sheet *) {
+    border-color: #475569 !important;
+  }
+
+  .dark-mode .text-\[\#0F172A\]:not(.pdf-paper-sheet):not(.pdf-paper-sheet *):not(.bg-\[\#FACC15\]):not(.bg-\[\#FACC15\] *) {
+    color: #FACC15 !important;
+  }
+
+  .dark-mode .text-\[\#1A1A1A\]:not(.pdf-paper-sheet *) {
+    color: #E2E8F0 !important;
+  }
+
+  .dark-mode .text-slate-900:not(.pdf-paper-sheet):not(.pdf-paper-sheet *) {
+    color: #F8FAFC !important;
+  }
+
+  .dark-mode .text-slate-800:not(.pdf-paper-sheet *) {
+    color: #E2E8F0 !important;
+  }
+
+  .dark-mode .text-slate-700:not(.pdf-paper-sheet *) {
+    color: #CBD5E1 !important;
+  }
+
+  .dark-mode .text-slate-600:not(.pdf-paper-sheet *) {
+    color: #94A3B8 !important;
+  }
+
+  .dark-mode .text-slate-500:not(.pdf-paper-sheet *) {
+    color: #64748B !important;
+  }
+
+  .dark-mode .text-slate-400:not(.pdf-paper-sheet *) {
+    color: #475569 !important;
+  }
+
+  .dark-mode .bg-green-50:not(.pdf-paper-sheet *) {
+    background-color: rgba(6, 78, 59, 0.5) !important;
+    color: #34D399 !important;
+  }
+
+  .dark-mode .bg-green-100:not(.pdf-paper-sheet *) {
+    background-color: rgba(6, 78, 59, 0.7) !important;
+    color: #34D399 !important;
+  }
+
+  .dark-mode .bg-amber-50:not(.pdf-paper-sheet *) {
+    background-color: rgba(120, 53, 15, 0.4) !important;
+    color: #FBBF24 !important;
+  }
+
+  .dark-mode .bg-yellow-50:not(.pdf-paper-sheet *) {
+    background-color: rgba(120, 53, 15, 0.4) !important;
+    color: #FBBF24 !important;
+  }
+
+  .dark-mode .bg-emerald-50:not(.pdf-paper-sheet *) {
+    background-color: rgba(6, 78, 59, 0.5) !important;
+    color: #34D399 !important;
+  }
+
+  .dark-mode .bg-emerald-100:not(.pdf-paper-sheet *) {
+    background-color: rgba(6, 78, 59, 0.7) !important;
+    color: #34D399 !important;
+  }
+
+  .dark-mode .bg-red-50:not(.pdf-paper-sheet *) {
+    background-color: rgba(127, 29, 29, 0.4) !important;
+    color: #FCA5A5 !important;
+  }
+
+  .dark-mode .bg-red-100:not(.pdf-paper-sheet *) {
+    background-color: rgba(127, 29, 29, 0.6) !important;
+    color: #FCA5A5 !important;
+  }
+
+  .dark-mode .bg-\[\#0F172A\]:not(.pdf-paper-sheet *):not(.quote-preview-header) {
+    background-color: #1E293B !important;
+  }
+
+  .dark-mode .bg-\[\#0F172A\]\/5:not(.pdf-paper-sheet *) {
+    background-color: rgba(30, 41, 59, 0.5) !important;
+    color: #F8FAFC !important;
+  }
+
+  .dark-mode .bg-slate-200\/60:not(.pdf-paper-sheet *) {
+    background-color: #0F172A !important;
+  }
+
+  .dark-mode .hover\:bg-slate-100:hover:not(.pdf-paper-sheet *) {
+    background-color: #1E293B !important;
+  }
+
+  .dark-mode .hover\:bg-slate-50:hover:not(.pdf-paper-sheet *) {
+    background-color: #0F172A !important;
+  }
+
+  .dark-mode .fixed.bottom-0 {
+    background-color: rgba(19, 27, 46, 0.95) !important;
+    border-top-color: #1E293B !important;
+  }
+
+  .dark-mode .bg-white\/80:not(.pdf-paper-sheet *) {
+    background-color: rgba(19, 27, 46, 0.8) !important;
+  }
+
+  .dark-mode .shadow-2xl {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .dark-mode .bg-\[\#FFFBEB\]:not(.pdf-paper-sheet *) {
+    background-color: #1E293B !important;
+    color: #FEF3C7 !important;
+  }
+}
+
+/* Strict uniform table row height lock across preview, print, and PDF export */
+.quote-uniform-row > td {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  vertical-align: middle !important;
+}
+
+/* Print Optimization and Page Break Configurations */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #0c111d !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  #root,
+  main,
+  .min-h-screen {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+  }
+
+  thead {
+    display: table-header-group !important;
+  }
+
+  tr,
+  tbody {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .print-break-inside-avoid,
+  .print\:break-inside-avoid,
+  .signatures-block,
+  .terms-block {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
+    page-break-after: avoid !important;
+    break-after: avoid !important;
+  }
+
+  .quotation-print-container {
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+  }
+
+  .quotation-page-sheet {
+    width: 794px !important;
+    max-width: 100% !important;
+    height: 1123px !important;
+    min-height: 1123px !important;
+    max-height: 1123px !important;
+    margin: 0 auto !important;
+    padding: 18px 32px !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+
+  .quotation-page-break {
+    page-break-after: always !important;
+    break-after: page !important;
+  }
+
+  * {
+    color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+}

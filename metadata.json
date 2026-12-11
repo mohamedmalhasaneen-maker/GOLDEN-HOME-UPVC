@@ -1,0 +1,8 @@
+{
+  "name": "GOLDEN HOME UPVC",
+  "description": "حاسبة متطورة لتسعير أبواب وشبابيك الـ UPVC مع خيارات تخصيص شاملة",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
