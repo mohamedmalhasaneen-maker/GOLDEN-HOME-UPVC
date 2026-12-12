@@ -12,23 +12,12 @@ export default defineConfig(() => {
       VitePWA({
         registerType: 'autoUpdate',
         manifestFilename: 'manifest.json',
-        includeAssets: [
-          'offline.html',
-          'favicon.ico',
-          'favicon-48x48.png',
-          'favicon-96x96.png',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-          'og-image.jpg',
-          'assets/aistudio/WhatsApp_Image_2026-12-11_at_6.32.18_PM_25958a61.jpeg',
-        ],
+        includeAssets: [],
         manifest: {
           id: '/',
           name: 'GOLDEN HOME',
           short_name: 'GOLDEN HOME',
-          description: 'شركة GOLDEN HOME متخصصة في توريد وتركيب شبابيك وأبواب وبلكونات UPVC بأفضل الخامات والتصميمات مع حاسبة أسعار فورية.',
+          description: 'شركة GOLDEN HOME متخصصة في توريد وتركيب شبابيك وأبواب وبلكونات UPVC بأفضل الخامات التركية والأوروبية مع حاسبة أسعار فورية.',
           start_url: '/',
           scope: '/',
           display: 'standalone',
@@ -60,13 +49,15 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          cacheId: 'goldenhome-v2',
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
-          globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2,json}'],
+          maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
+          globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2,json,webmanifest}'],
           navigateFallback: '/index.html',
-          navigateFallbackAllowlist: [/^\/$/, /^\/index\.html$/],
-          navigateFallbackDenylist: [/^\/api\//, /^\/offline\.html$/],
+          navigateFallbackAllowlist: [/^\/(?!api\/).*/],
+          navigateFallbackDenylist: [/^\/api\//, /^\/offline\.html$/, /\/[^/?]+\.[^/]+$/],
           runtimeCaching: [
             {
               urlPattern: /^https?:\/\/[^/]+\/api\/.*/i,
@@ -76,12 +67,12 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'StaleWhileRevalidate',
               options: {
-                cacheName: 'goldenhome-google-fonts-styles',
+                cacheName: 'goldenhome-google-fonts-styles-v2',
                 matchOptions: {
                   ignoreVary: true,
                 },
                 expiration: {
-                  maxEntries: 10,
+                  maxEntries: 15,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
@@ -93,12 +84,12 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'goldenhome-google-fonts-webfonts',
+                cacheName: 'goldenhome-google-fonts-webfonts-v2',
                 matchOptions: {
                   ignoreVary: true,
                 },
                 expiration: {
-                  maxEntries: 30,
+                  maxEntries: 40,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
                 },
                 cacheableResponse: {
@@ -110,12 +101,12 @@ export default defineConfig(() => {
               urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'goldenhome-images-cache',
+                cacheName: 'goldenhome-images-cache-v2',
                 matchOptions: {
                   ignoreVary: true,
                 },
                 expiration: {
-                  maxEntries: 80,
+                  maxEntries: 100,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {
@@ -127,7 +118,7 @@ export default defineConfig(() => {
               urlPattern: /^https:\/\/api\.qrserver\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
-                cacheName: 'goldenhome-qr-cache',
+                cacheName: 'goldenhome-qr-cache-v2',
                 matchOptions: {
                   ignoreVary: true,
                 },
@@ -144,7 +135,7 @@ export default defineConfig(() => {
               urlPattern: /^https?:\/\/(?!.*(?:googleapis\.com|gstatic\.com|qrserver\.com|google\.com))[^/]+\/(?!api\/|dev-sw\.js|sw\.js|workbox-)(?:src\/|node_modules\/|assets\/|@|manifest\.json|offline\.html|index\.html|.*\.(?:js|mjs|css|ts|tsx|json|woff2?)(?:\?.*)?$)/i,
               handler: 'NetworkFirst',
               options: {
-                cacheName: 'goldenhome-app-runtime',
+                cacheName: 'goldenhome-app-runtime-v2',
                 networkTimeoutSeconds: 3,
                 matchOptions: {
                   ignoreVary: true,
@@ -167,6 +158,21 @@ export default defineConfig(() => {
         },
       }),
     ],
+    build: {
+      chunkSizeWarningLimit: 900,
+      rollupOptions: {
+        output: {
+          manualChunks: {
+            'react-vendor': ['react', 'react-dom'],
+            'firebase-vendor': ['firebase/app', 'firebase/firestore'],
+            'pdf-vendor': ['jspdf', 'html2canvas', 'html-to-image'],
+            'charts-vendor': ['recharts'],
+            'motion-vendor': ['motion'],
+            'icons-vendor': ['lucide-react'],
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

@@ -55,11 +55,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
 
   const handlePasswordSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isOnline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-      setErrorMsg('حماية البيانات: العمليات الإدارية وتعديل أسعار المصنع متاحة عند الاتصال بالإنترنت فقط.');
-      return;
-    }
-    if (password === '662006') {
+    if (password === '000000') {
       setIsAuthorized(true);
       setErrorMsg('');
     } else {
@@ -99,23 +95,15 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
   };
 
   const handleSave = () => {
-    if (!isOnline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-      setNoticeMsg('لا يمكن اعتماد تعديلات الأسعار الإدارية في وضع عدم الاتصال.');
-      return;
-    }
     onSavePrices(tempProfiles, tempAddons);
     setSaveSuccess(true);
-    setNoticeMsg('تم حفظ الأسعار بنجاح!');
+    setNoticeMsg(!isOnline ? 'تم حفظ الأسعار محلياً على هذا الجهاز بنجاح!' : 'تم حفظ الأسعار بنجاح!');
     setTimeout(() => {
       handleClose();
     }, 600);
   };
 
   const handleReset = () => {
-    if (!isOnline || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-      setNoticeMsg('لا يمكن إعادة تعيين أسعار المصنع في وضع عدم الاتصال.');
-      return;
-    }
     if (!confirmReset) {
       setConfirmReset(true);
       return;
@@ -440,17 +428,16 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
           <div className="p-5 bg-slate-100 border-t border-slate-200 flex flex-col gap-3">
             {(!isOnline || noticeMsg) && (
               <div className={`text-xs font-black px-3 py-2 rounded-xl border flex items-center gap-2 ${
-                !isOnline ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                !isOnline ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'
               }`}>
                 {!isOnline && <WifiOff size={14} className="shrink-0" />}
-                <span>{!isOnline ? 'وضع عدم الاتصال: لا يمكن تنفيذ التعديلات الإدارية إلا عند عودة الإنترنت.' : noticeMsg}</span>
+                <span>{noticeMsg || 'وضع عدم الاتصال: يتم حفظ تعديلات الأسعار محلياً في قاعدة بيانات الجهاز.'}</span>
               </div>
             )}
             <div className="flex flex-col sm:flex-row justify-between items-center gap-3">
               <button
                 onClick={handleReset}
-                disabled={!isOnline}
-                className="w-full sm:w-auto text-xs font-black text-slate-600 hover:text-[#171717] hover:bg-white px-4 py-3 rounded-xl border border-slate-200 hover:border-[#D6AD55]/50 transition flex items-center gap-2 justify-center cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto text-xs font-black text-slate-600 hover:text-[#171717] hover:bg-white px-4 py-3 rounded-xl border border-slate-200 hover:border-[#D6AD55]/50 transition flex items-center gap-2 justify-center cursor-pointer"
               >
                 <RefreshCw size={14} />
                 <span>{confirmReset ? 'اضغط مجدداً لتأكيد إعادة التعيين' : 'إعادة تعيين للإعدادات الافتراضية'}</span>
@@ -465,8 +452,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
               </button>
               <button
                 onClick={handleSave}
-                disabled={!isOnline}
-                className="flex-1 sm:flex-none text-xs font-black bg-[#D6AD55] hover:bg-[#B88A35] disabled:opacity-50 text-[#171717] px-6 py-3 rounded-xl shadow transition duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none text-xs font-black bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] px-6 py-3 rounded-xl shadow transition duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 {saveSuccess ? (
                   <>

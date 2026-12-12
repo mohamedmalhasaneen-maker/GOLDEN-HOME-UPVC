@@ -14,12 +14,18 @@ try {
       onRegisteredSW(_swUrl, registration) {
         void warmOfflineRuntimeCache();
         if (registration) {
-          // Periodically check for SW updates while user is online
-          setInterval(() => {
+          const checkUpdate = () => {
             if (navigator.onLine) {
               registration.update().catch(() => {});
             }
-          }, 60 * 60 * 1000);
+          };
+          setInterval(checkUpdate, 60 * 60 * 1000);
+          window.addEventListener('online', checkUpdate);
+          document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') {
+              checkUpdate();
+            }
+          });
         }
       },
       onRegisterError(error) {

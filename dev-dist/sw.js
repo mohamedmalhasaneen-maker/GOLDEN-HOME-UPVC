@@ -67,8 +67,11 @@ if (!self.define) {
     });
   };
 }
-define(['./workbox-1e43ffdd'], (function (workbox) { 'use strict';
+define(['./workbox-ad37e1df'], (function (workbox) { 'use strict';
 
+  workbox.setCacheNameDetails({
+    prefix: "goldenhome-v2"
+  });
   self.skipWaiting();
   workbox.clientsClaim();
   /**
@@ -78,52 +81,52 @@ define(['./workbox-1e43ffdd'], (function (workbox) { 'use strict';
    */
   workbox.precacheAndRoute([{
     "url": "/index.html",
-    "revision": "0.lbf94443fe8"
+    "revision": "0.uj649k75r2o"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("/index.html"), {
     allowlist: [/^\/$/],
-    denylist: [/^\/api\//, /^\/offline\.html$/]
+    denylist: [/^\/api\//, /^\/offline\.html$/, /\/[^/?]+\.[^/]+$/]
   }));
   workbox.registerRoute(/^https?:\/\/[^/]+\/api\/.*/i, new workbox.NetworkOnly(), 'GET');
   workbox.registerRoute(/^https:\/\/fonts\.googleapis\.com\/.*/i, new workbox.StaleWhileRevalidate({
-    "cacheName": "goldenhome-google-fonts-styles",
+    "cacheName": "goldenhome-google-fonts-styles-v2",
     "matchOptions": {
       "ignoreVary": true
     },
     plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 10,
+      maxEntries: 15,
       maxAgeSeconds: 31536000
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]
     })]
   }), 'GET');
   workbox.registerRoute(/^https:\/\/fonts\.gstatic\.com\/.*/i, new workbox.CacheFirst({
-    "cacheName": "goldenhome-google-fonts-webfonts",
+    "cacheName": "goldenhome-google-fonts-webfonts-v2",
     "matchOptions": {
       "ignoreVary": true
     },
     plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 30,
+      maxEntries: 40,
       maxAgeSeconds: 31536000
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]
     })]
   }), 'GET');
   workbox.registerRoute(/\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i, new workbox.CacheFirst({
-    "cacheName": "goldenhome-images-cache",
+    "cacheName": "goldenhome-images-cache-v2",
     "matchOptions": {
       "ignoreVary": true
     },
     plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 80,
+      maxEntries: 100,
       maxAgeSeconds: 2592000
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]
     })]
   }), 'GET');
   workbox.registerRoute(/^https:\/\/api\.qrserver\.com\/.*/i, new workbox.CacheFirst({
-    "cacheName": "goldenhome-qr-cache",
+    "cacheName": "goldenhome-qr-cache-v2",
     "matchOptions": {
       "ignoreVary": true
     },
@@ -135,7 +138,7 @@ define(['./workbox-1e43ffdd'], (function (workbox) { 'use strict';
     })]
   }), 'GET');
   workbox.registerRoute(/^https?:\/\/(?!.*(?:googleapis\.com|gstatic\.com|qrserver\.com|google\.com))[^/]+\/(?!api\/|dev-sw\.js|sw\.js|workbox-)(?:src\/|node_modules\/|assets\/|@|manifest\.json|offline\.html|index\.html|.*\.(?:js|mjs|css|ts|tsx|json|woff2?)(?:\?.*)?$)/i, new workbox.NetworkFirst({
-    "cacheName": "goldenhome-app-runtime",
+    "cacheName": "goldenhome-app-runtime-v2",
     "networkTimeoutSeconds": 3,
     "matchOptions": {
       "ignoreVary": true

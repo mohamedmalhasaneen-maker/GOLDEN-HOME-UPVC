@@ -166,7 +166,11 @@ export default function App() {
     }
 
     fetch('/api/customers')
-      .then(res => res.json())
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) return null;
+        return res.json();
+      })
       .then(async (data) => {
         if (Array.isArray(data) && data.length > 0) {
           const merged = await mergeCustomersWithPendingQueue(data);
@@ -234,7 +238,11 @@ export default function App() {
 
     // Fallback to local server API if cloud is empty or during offline transitions
     fetch('/api/quotes')
-      .then(res => res.json())
+      .then(async (res) => {
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) return null;
+        return res.json();
+      })
       .then(async (data) => {
         if (Array.isArray(data) && data.length > 0) {
           const merged = await mergeQuotesWithPendingQueue(data);
@@ -247,7 +255,7 @@ export default function App() {
         }
       })
       .catch(err => {
-        console.error("Error loading quotes from server:", err);
+        console.warn("Error loading quotes from server:", err);
       });
   };
 
@@ -454,7 +462,14 @@ export default function App() {
     const timer = setTimeout(() => {
       void saveDraftQuoteState(draftPayload);
     }, 80);
-    return () => clearTimeout(timer);
+    const flushNow = () => {
+      void saveDraftQuoteState({ ...draftPayload, updatedAt: Date.now() });
+    };
+    window.addEventListener('pagehide', flushNow);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('pagehide', flushNow);
+    };
   }, [customer, items, activeMainTab]);
 
   const addNewItem = () => {
@@ -501,12 +516,13 @@ export default function App() {
           itemType: 'window',
           width: 100,
           height: 100,
-          profile: 'pensa',
+          profile: 'newline',
           opening: 'جرار',
           innerType: 'glass',
-          glassType: 'شفاف 6 مم',
+          glassType: 'أبيض شفاف',
           addons: [],
-          quantity: 1
+          quantity: 1,
+          isCollapsed: false,
         }];
       }
       return remaining;
@@ -1044,7 +1060,7 @@ export default function App() {
                 setIsCustomersModalOpen(true);
               }
             }}
-            requiredPassword="662006"
+            requiredPassword="000000"
           />
         )}
       </AnimatePresence>

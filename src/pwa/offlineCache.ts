@@ -3,7 +3,17 @@ import { BRAND_LOGO_URL } from '../constants';
 const warmedUrls = new Set<string>();
 let scheduledWarm = false;
 
+const LEGACY_RUNTIME_CACHES = [
+  'goldenhome-app-runtime',
+  'goldenhome-images-cache',
+  'goldenhome-google-fonts-styles',
+  'goldenhome-google-fonts-webfonts',
+  'goldenhome-qr-cache',
+];
+
 const STATIC_SHELL_URLS = [
+  '/',
+  '/index.html',
   '/manifest.json',
   '/offline.html',
   '/favicon.ico',
@@ -50,6 +60,20 @@ async function isAlreadyCached(url: string): Promise<boolean> {
   }
 }
 
+async function cleanupLegacyRuntimeCaches(): Promise<void> {
+  try {
+    if (typeof caches === 'undefined' || !navigator.onLine) return;
+    const keys = await caches.keys();
+    await Promise.allSettled(
+      keys
+        .filter((k) => LEGACY_RUNTIME_CACHES.includes(k))
+        .map((k) => caches.delete(k))
+    );
+  } catch {
+    // Ignore cache cleanup errors
+  }
+}
+
 async function runWarmPass(): Promise<void> {
   if (
     typeof window === 'undefined' ||
@@ -64,11 +88,13 @@ async function runWarmPass(): Promise<void> {
   const origin = window.location.origin;
   const candidateUrls = new Set<string>(STATIC_SHELL_URLS.map((u) => new URL(u, origin).href));
 
-  document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((link) => {
-    if (link.href && isCacheableAppAsset(link.href, origin)) {
-      candidateUrls.add(link.href);
-    }
-  });
+  document
+    .querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"], link[rel="icon"], link[rel="apple-touch-icon"]')
+    .forEach((link) => {
+      if (link.href && isCacheableAppAsset(link.href, origin)) {
+        candidateUrls.add(link.href);
+      }
+    });
 
   document.querySelectorAll<HTMLScriptElement>('script[src]').forEach((script) => {
     if (script.src && isCacheableAppAsset(script.src, origin)) {
@@ -118,6 +144,8 @@ async function runWarmPass(): Promise<void> {
       })
     );
   }
+
+  await cleanupLegacyRuntimeCaches();
 }
 
 /**

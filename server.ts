@@ -403,15 +403,28 @@ async function startServer() {
     app.use(
       express.static(distPath, {
         setHeaders(res, filePath) {
-          if (filePath.endsWith('sw.js')) {
+          const base = path.basename(filePath);
+          if (
+            base === 'sw.js' ||
+            base === 'registerSW.js' ||
+            base === 'index.html' ||
+            base.startsWith('workbox-')
+          ) {
             res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-          } else if (filePath.endsWith('manifest.json') || filePath.endsWith('.webmanifest')) {
+            if (base === 'sw.js') {
+              res.setHeader('Service-Worker-Allowed', '/');
+            }
+          } else if (base === 'manifest.json' || base.endsWith('.webmanifest')) {
             res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-cache, max-age=0, must-revalidate');
+          } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
           }
         },
       })
     );
-    app.get('*', (req, res) => {
+    app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

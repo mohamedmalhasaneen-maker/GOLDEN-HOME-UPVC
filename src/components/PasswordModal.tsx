@@ -13,7 +13,7 @@ export default function PasswordModal({
   isOpen,
   onClose,
   onSuccess,
-  requiredPassword = '662006'
+  requiredPassword = '000000'
 }: PasswordModalProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
