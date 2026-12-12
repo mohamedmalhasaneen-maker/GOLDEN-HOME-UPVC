@@ -27,6 +27,7 @@ interface CustomersModalProps {
   onSaveCustomer: (customer: { name: string; phone: string; address?: string; notes?: string }) => Promise<void>;
   onDeleteCustomer: (id: string) => Promise<void>;
   onRefresh: () => void;
+  isOnline?: boolean;
 }
 
 export default function CustomersModal({
@@ -36,7 +37,8 @@ export default function CustomersModal({
   onSelectCustomer,
   onSaveCustomer,
   onDeleteCustomer,
-  onRefresh
+  onRefresh,
+  isOnline = true
 }: CustomersModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [isAddingNew, setIsAddingNew] = useState(false);
@@ -132,24 +134,24 @@ export default function CustomersModal({
         dir="rtl"
       >
         {/* Top Gold Accent Bar */}
-        <div className="h-2 bg-gradient-to-r from-amber-400 via-yellow-500 to-amber-500" />
+        <div className="h-2 bg-gradient-to-r from-[#B88A35] via-[#D6AD55] to-[#F1DDAA]" />
 
         {/* Modal Header */}
-        <div className="flex justify-between items-center px-6 py-4 border-b border-slate-100 bg-[#0F172A] text-white sticky top-0 z-20">
+        <div className="flex justify-between items-center px-6 py-4 border-b border-white/10 bg-[#171717] text-white sticky top-0 z-20">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-white/10 rounded-xl">
-              <Users size={22} className="text-[#FACC15]" />
+            <div className="p-2.5 glass-icon-dark rounded-xl">
+              <Users size={22} className="text-[#D6AD55]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-black tracking-tight font-display text-white">
                   سجل العملاء المسجلين
                 </h3>
-                <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1">
+                <span className={`${isOnline ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-[#D6AD55]/20 text-[#F1DDAA] border-[#D6AD55]/40'} border text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1`}>
                   <Cloud size={10} />
-                  <span>Firestore Cloud</span>
+                  <span>{isOnline ? 'Firestore Cloud' : 'محلي (Offline)'}</span>
                 </span>
-                <span className="bg-[#FACC15]/20 text-[#FACC15] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#FACC15]/30">
+                <span className="bg-[#D6AD55]/20 text-[#F1DDAA] text-[10px] font-black px-2 py-0.5 rounded-full border border-[#D6AD55]/40">
                   {customers.length} عميل
                 </span>
               </div>
@@ -169,7 +171,7 @@ export default function CustomersModal({
               className="p-2 rounded-xl hover:bg-white/10 text-slate-300 hover:text-white transition-all cursor-pointer flex items-center gap-1 text-xs font-bold"
               title="مزامنة مع قاعدة البيانات السحابية"
             >
-              <RefreshCw size={14} className={isRefreshing ? "animate-spin text-[#FACC15]" : "text-slate-300"} />
+              <RefreshCw size={14} className={isRefreshing ? "animate-spin text-[#D6AD55]" : "text-slate-300"} />
               <span className="hidden sm:inline">مزامنة</span>
             </button>
             <button
@@ -190,7 +192,7 @@ export default function CustomersModal({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ابحث بالاسم أو رقم الهاتف أو العنوان..."
-              className="w-full pr-10 pl-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] outline-none transition-all font-bold placeholder:text-slate-400 shadow-sm"
+              className="w-full pr-10 pl-3 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] outline-none transition-all font-bold placeholder:text-slate-400 shadow-sm"
             />
           </div>
 
@@ -200,7 +202,7 @@ export default function CustomersModal({
             className={`w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap shadow-sm ${
               isAddingNew
                 ? 'bg-slate-200 text-slate-700 hover:bg-slate-300'
-                : 'bg-[#0F172A] text-[#FACC15] hover:bg-slate-800'
+                : 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 hover:bg-black'
             }`}
           >
             {isAddingNew ? (
@@ -242,10 +244,10 @@ export default function CustomersModal({
               animate={{ height: 'auto', opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               onSubmit={handleAddNew}
-              className="bg-amber-50/70 border-b border-amber-200/80 p-5 overflow-hidden"
+              className="bg-[#F1DDAA]/20 border-b border-[#D6AD55]/40 p-5 overflow-hidden"
             >
-              <h4 className="text-xs font-black text-amber-900 mb-3 flex items-center gap-1.5 uppercase">
-                <UserPlus size={14} className="text-amber-700" />
+              <h4 className="text-xs font-black text-[#171717] mb-3 flex items-center gap-1.5 uppercase">
+                <UserPlus size={14} className="text-[#B88A35]" />
                 <span>تسجيل عميل جديد في قاعدة البيانات السحابية</span>
               </h4>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
@@ -257,7 +259,7 @@ export default function CustomersModal({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="مثال: م. وائل الشريف"
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#FACC15] outline-none"
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] outline-none"
                   />
                 </div>
                 <div>
@@ -268,7 +270,7 @@ export default function CustomersModal({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="مثال: 01012345678"
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold focus:ring-2 focus:ring-[#FACC15] outline-none"
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-mono font-bold focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
@@ -278,7 +280,7 @@ export default function CustomersModal({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder="مثال: الشيخ زايد - كمبوند الياسمين"
-                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#FACC15] outline-none"
+                    className="w-full p-2.5 bg-white border border-slate-300 rounded-xl text-xs font-bold focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] outline-none"
                   />
                 </div>
               </div>
@@ -293,7 +295,7 @@ export default function CustomersModal({
                 <button
                   type="submit"
                   disabled={isSubmitting || !name.trim() || !phone.trim()}
-                  className="px-4 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-[#FACC15] rounded-xl text-xs font-black transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-1.5 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/40 rounded-xl text-xs font-black transition-all disabled:opacity-50 cursor-pointer flex items-center gap-1.5 shadow-sm"
                 >
                   {isSubmitting ? (
                     <RefreshCw size={12} className="animate-spin" />
@@ -325,7 +327,7 @@ export default function CustomersModal({
               {!isAddingNew && !searchQuery && (
                 <button
                   onClick={() => setIsAddingNew(true)}
-                  className="inline-flex items-center gap-2 bg-[#0F172A] hover:bg-slate-800 text-[#FACC15] font-black text-xs px-5 py-2.5 rounded-xl cursor-pointer shadow-md transition-all"
+                  className="inline-flex items-center gap-2 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/45 font-black text-xs px-5 py-2.5 rounded-xl cursor-pointer shadow-md transition-all"
                 >
                   <UserPlus size={14} />
                   <span>تسجيل أول عميل الآن</span>
@@ -343,17 +345,17 @@ export default function CustomersModal({
                   onClick={() => handleSelect(cust)}
                   className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group/card relative ${
                     isSelected 
-                      ? 'border-[#FACC15] bg-amber-50/50 shadow-md'
-                      : 'border-slate-200 bg-white hover:border-[#0F172A] hover:shadow-md'
+                      ? 'border-[#D6AD55] bg-[#F1DDAA]/20 shadow-md'
+                      : 'border-slate-200 bg-white hover:border-[#D6AD55] hover:shadow-md'
                   }`}
                 >
                   <div className="flex items-start gap-3 flex-1">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 group-hover/card:bg-[#0F172A] flex items-center justify-center text-slate-600 group-hover/card:text-[#FACC15] transition-colors shrink-0 mt-0.5">
+                    <div className="w-10 h-10 rounded-xl glass-icon-light group-hover/card:bg-[#171717] flex items-center justify-center text-[#B88A35] group-hover/card:text-[#D6AD55] group-hover/card:border-[#D6AD55] transition-colors shrink-0 mt-0.5">
                       <UserCheck size={20} />
                     </div>
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-black text-slate-900 group-hover/card:text-[#0F172A]">
+                        <h4 className="text-sm font-black text-slate-900 group-hover/card:text-[#171717]">
                           {cust.name}
                         </h4>
                         {cust.updatedAt && (
@@ -365,7 +367,7 @@ export default function CustomersModal({
 
                       <div className="flex flex-wrap items-center gap-y-1 gap-x-4 text-xs text-slate-600">
                         <span className="flex items-center gap-1 font-mono font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-md text-[11px]" dir="ltr">
-                          <Phone size={11} className="text-[#0F172A]" />
+                          <Phone size={11} className="text-[#B88A35]" />
                           {cust.phone}
                         </span>
 
@@ -387,7 +389,7 @@ export default function CustomersModal({
                         e.stopPropagation();
                         handleSelect(cust);
                       }}
-                      className="px-3.5 py-1.5 bg-[#0F172A] hover:bg-slate-800 text-[#FACC15] rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-sm group-hover/card:scale-105 active:scale-95"
+                      className="px-3.5 py-1.5 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/40 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 shadow-sm group-hover/card:scale-105 active:scale-95"
                     >
                       <Check size={13} />
                       <span>اختيار وتعبئة</span>

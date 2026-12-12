@@ -29,12 +29,12 @@ export default function Features() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: index * 0.1 }}
-          className="bg-white p-6 rounded-2xl border-2 border-slate-200/90 shadow-sm hover:border-[#FACC15] transition-all duration-300 flex flex-col items-center text-center group"
+          className="bg-white p-6 rounded-2xl border-2 border-slate-200/90 shadow-sm hover:border-[#D6AD55] transition-all duration-300 flex flex-col items-center text-center group"
         >
-          <div className="w-12 h-12 rounded-full bg-[#F1F5F9] flex items-center justify-center text-[#0F172A] mb-4 group-hover:bg-[#0F172A] group-hover:text-white transition-colors duration-200">
+          <div className="w-12 h-12 rounded-full glass-icon-light flex items-center justify-center text-[#B88A35] mb-4 group-hover:bg-[#171717] group-hover:text-[#D6AD55] group-hover:border-[#D6AD55] transition-colors duration-200">
             <feature.icon size={22} />
           </div>
-          <h3 className="font-display font-black text-lg mb-2 text-[#0F172A]">{feature.title}</h3>
+          <h3 className="font-display font-black text-lg mb-2 text-[#171717]">{feature.title}</h3>
           <p className="text-slate-500 leading-relaxed text-sm">{feature.description}</p>
         </motion.div>
       ))}

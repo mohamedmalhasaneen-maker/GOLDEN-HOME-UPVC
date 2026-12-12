@@ -100,13 +100,15 @@ export default function CustomerForm({
     <motion.div
       initial={{ opacity: 0, y: 15 }}
       animate={{ opacity: 1, y: 0 }}
-      className="bg-white rounded-3xl border-2 border-slate-200 overflow-visible shadow-sm hover:border-[#FACC15] border-r-8 border-r-[#FACC15] p-6 sm:p-8 mb-10 print:hidden transition-all duration-300 relative"
+      className="bg-white rounded-3xl border-2 border-slate-200 overflow-visible shadow-sm hover:border-[#D6AD55] border-r-8 border-r-[#D6AD55] p-6 sm:p-8 mb-10 print:hidden transition-all duration-300 relative"
     >
       {/* Header Section */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-100">
         <div>
-          <h2 className="text-2xl font-display font-black text-[#0F172A] flex items-center gap-3">
-            <User className="text-[#0F172A]" size={26} />
+          <h2 className="text-2xl font-display font-black text-[#171717] flex items-center gap-3">
+            <span className="glass-icon-light p-2 rounded-xl text-[#B88A35] inline-flex items-center justify-center shrink-0">
+              <User size={22} />
+            </span>
             بيانات العميل والمشروع
           </h2>
           <p className="text-slate-500 text-sm mt-1">
@@ -137,7 +139,7 @@ export default function CustomerForm({
               <button
                 type="button"
                 onClick={() => setShowSuggestions(!showSuggestions)}
-                className="text-[11px] text-amber-600 hover:text-amber-700 font-extrabold flex items-center gap-0.5 cursor-pointer"
+                className="text-[11px] text-[#B88A35] hover:text-[#171717] font-extrabold flex items-center gap-0.5 cursor-pointer transition-colors"
               >
                 <span>العملاء المسجلين</span>
                 <ChevronDown size={12} className={`transition-transform duration-200 ${showSuggestions ? 'rotate-180' : ''}`} />
@@ -157,7 +159,7 @@ export default function CustomerForm({
               if (savedCustomers.length > 0) setShowSuggestions(true);
             }}
             placeholder="مثال: م. أحمد عبد العزيز"
-            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-300"
+            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-300"
           />
 
           {/* Floating Registered Customers Autocomplete Dropdown */}
@@ -171,7 +173,7 @@ export default function CustomerForm({
               >
                 <div className="px-3 py-1.5 text-[11px] font-black text-slate-400 flex items-center justify-between border-b border-slate-100 mb-1">
                   <span className="flex items-center gap-1">
-                    <Sparkles size={11} className="text-amber-500" />
+                    <Sparkles size={11} className="text-[#D6AD55]" />
                     اختيار سريع من العملاء المسجلين
                   </span>
                   {onOpenCustomersModal && (
@@ -181,7 +183,7 @@ export default function CustomerForm({
                         setShowSuggestions(false);
                         onOpenCustomersModal();
                       }}
-                      className="text-amber-600 hover:underline cursor-pointer"
+                      className="text-[#B88A35] hover:underline cursor-pointer"
                     >
                       عرض الكل
                     </button>
@@ -194,10 +196,10 @@ export default function CustomerForm({
                       key={item.id}
                       type="button"
                       onClick={() => handleApplyCustomer(item)}
-                      className="w-full text-right p-2.5 rounded-xl hover:bg-amber-50/80 transition-colors flex items-center justify-between gap-2 group cursor-pointer border border-transparent hover:border-amber-200"
+                      className="w-full text-right p-2.5 rounded-xl hover:bg-[#F1DDAA]/25 transition-colors flex items-center justify-between gap-2 group cursor-pointer border border-transparent hover:border-[#D6AD55]/50"
                     >
                       <div>
-                        <div className="text-xs font-black text-slate-800 group-hover:text-[#0F172A]">
+                        <div className="text-xs font-black text-slate-800 group-hover:text-[#171717]">
                           {item.name}
                         </div>
                         <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5">
@@ -210,7 +212,7 @@ export default function CustomerForm({
                         </div>
                       </div>
 
-                      <span className="text-[10px] font-black bg-[#0F172A] text-[#FACC15] px-2 py-1 rounded-lg shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[10px] font-black bg-[#171717] text-[#D6AD55] px-2 py-1 rounded-lg shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                         تعبئة
                       </span>
                     </button>
@@ -232,7 +234,7 @@ export default function CustomerForm({
             value={customer.phone}
             onChange={(e) => onChange('phone', e.target.value)}
             placeholder="مثال: 01xxxxxxxxx"
-            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-mono font-bold placeholder:text-slate-300"
+            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-mono font-bold placeholder:text-slate-300"
           />
         </div>
 
@@ -247,7 +249,7 @@ export default function CustomerForm({
             value={customer.address}
             onChange={(e) => onChange('address', e.target.value)}
             placeholder="مثال: التجمع الخامس، فيلا 12"
-            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-300"
+            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-300"
           />
         </div>
 
@@ -261,7 +263,7 @@ export default function CustomerForm({
             type="date"
             value={customer.date}
             onChange={(e) => onChange('date', e.target.value)}
-            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold cursor-pointer"
+            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold cursor-pointer"
           />
         </div>
 
@@ -275,7 +277,7 @@ export default function CustomerForm({
             type="date"
             value={customer.deliveryDate || ''}
             onChange={(e) => onChange('deliveryDate', e.target.value)}
-            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold cursor-pointer"
+            className="w-full p-3 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold cursor-pointer"
           />
         </div>
       </div>

@@ -147,9 +147,11 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
         dir="rtl"
       >
         {/* Header Header */}
-        <div className="bg-[#0F172A] text-white p-6 flex justify-between items-center border-b-4 border-[#FACC15]">
+        <div className="bg-[#171717] text-white p-6 flex justify-between items-center border-b-4 border-[#D6AD55]">
           <div className="flex items-center gap-3">
-            <Coins size={22} className="text-[#FACC15]" />
+            <span className="glass-icon-dark p-2 rounded-xl text-[#D6AD55] inline-flex items-center justify-center">
+              <Coins size={20} />
+            </span>
             <div>
               <h2 className="text-xl font-display font-black">إعدادات المطور والمشرف</h2>
               <p className="text-[10px] text-slate-400 font-bold mt-0.5">تعديل لائحة الأسعار للقطاعات والخيارات الإضافية</p>
@@ -157,7 +159,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
           </div>
           <button
             onClick={handleClose}
-            className="p-1.5 rounded-full hover:bg-slate-800 text-slate-400 hover:text-white transition cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition cursor-pointer"
           >
             <X size={20} />
           </button>
@@ -176,12 +178,12 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                 onSubmit={handlePasswordSubmit}
                 className="flex flex-col items-center py-8 px-4 text-center max-w-sm mx-auto space-y-6"
               >
-                <div className="w-16 h-16 bg-[#FACC15]/15 border border-[#FACC15]/30 rounded-2xl flex items-center justify-center text-[#0F172A]">
+                <div className="w-16 h-16 glass-icon-light border-[#D6AD55]/45 rounded-2xl flex items-center justify-center text-[#B88A35]">
                   <Lock size={28} />
                 </div>
 
                 <div className="space-y-2">
-                  <h3 className="text-lg font-black text-[#0F172A]">مطلوب كلمة المرور للمشرف</h3>
+                  <h3 className="text-lg font-black text-[#171717]">مطلوب كلمة المرور للمشرف</h3>
                   <p className="text-xs text-slate-500 font-bold leading-normal">
                     هذه المنطقة مخصصة لإدارة أسعار القطاعات ومصنع GOLDEN HOME. يرجى إدخال الرمز المكون من 6 أرقام.
                   </p>
@@ -196,7 +198,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                     value={password}
                     onChange={(e) => setPassword(e.target.value.replace(/\D/g, ''))}
                     placeholder="••••••"
-                    className="w-full text-center p-3.5 bg-white border-2 border-slate-200 focus:border-[#0F172A] focus:ring-2 focus:ring-[#FACC15] rounded-xl outline-none transition-all font-black text-2xl tracking-widest text-[#0F172A]"
+                    className="w-full text-center p-3.5 bg-white border-2 border-slate-200 focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/35 rounded-xl outline-none transition-all font-black text-2xl tracking-widest text-[#171717]"
                     autoFocus
                   />
 
@@ -215,7 +217,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                 <button
                   type="submit"
                   disabled={password.length < 6}
-                  className="w-full py-3 px-6 bg-[#0F172A] hover:bg-black disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-black rounded-xl transition shadow-md hover:shadow-lg text-sm cursor-pointer"
+                  className="w-full py-3 px-6 bg-[#171717] hover:bg-black disabled:bg-slate-300 disabled:cursor-not-allowed text-[#D6AD55] border border-[#D6AD55]/40 font-black rounded-xl transition shadow-md hover:shadow-lg text-sm cursor-pointer"
                 >
                   تأكيد ودخول
                 </button>
@@ -252,22 +254,22 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                     onClick={() => setActiveTab('profiles')}
                     className={`flex-1 py-3 text-center font-black text-sm transition-all border-b-4 flex items-center justify-center gap-2 cursor-pointer ${
                       activeTab === 'profiles'
-                        ? 'border-[#0F172A] text-[#0F172A] bg-white rounded-t-xl'
-                        : 'border-transparent text-slate-500 hover:text-[#0F172A]'
+                        ? 'border-[#D6AD55] text-[#171717] bg-white rounded-t-xl'
+                        : 'border-transparent text-slate-500 hover:text-[#171717]'
                     }`}
                   >
-                    <Layers size={16} />
+                    <Layers size={16} className={activeTab === 'profiles' ? 'text-[#B88A35]' : ''} />
                     <span>أسعار القطاعات والبروفايلات</span>
                   </button>
                   <button
                     onClick={() => setActiveTab('addons')}
                     className={`flex-1 py-3 text-center font-black text-sm transition-all border-b-4 flex items-center justify-center gap-2 cursor-pointer ${
                       activeTab === 'addons'
-                        ? 'border-[#0F172A] text-[#0F172A] bg-white rounded-t-xl'
-                        : 'border-transparent text-slate-500 hover:text-[#0F172A]'
+                        ? 'border-[#D6AD55] text-[#171717] bg-white rounded-t-xl'
+                        : 'border-transparent text-slate-500 hover:text-[#171717]'
                     }`}
                   >
-                    <Sliders size={16} />
+                    <Sliders size={16} className={activeTab === 'addons' ? 'text-[#B88A35]' : ''} />
                     <span>أسعار الخيارات والإضافات</span>
                   </button>
                 </div>
@@ -275,15 +277,15 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                 {/* Form fields */}
                 <div className="space-y-6">
                   {/* Add New Custom Item Box */}
-                  <div className="bg-amber-50/80 border-2 border-amber-200/70 p-4 rounded-2xl space-y-3">
-                    <h4 className="text-xs font-black text-amber-900 flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-amber-500"></span>
+                  <div className="bg-[#F1DDAA]/20 border-2 border-[#D6AD55]/45 p-4 rounded-2xl space-y-3">
+                    <h4 className="text-xs font-black text-[#171717] flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-[#D6AD55]"></span>
                       <span>إضافة قطاع جديد أو إضافة اختيارية جديدة</span>
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <select
                         id="custom-item-type-select"
-                        className="p-2.5 bg-white border border-amber-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                        className="p-2.5 bg-white border border-[#D6AD55]/40 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-[#D6AD55]"
                         defaultValue="profile"
                       >
                         <option value="profile">قطاع جديد (Profile)</option>
@@ -293,14 +295,14 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                         type="text"
                         id="custom-item-name-input"
                         placeholder="اسم القطاع أو الإضافية (مثل: جطاع لامينا)"
-                        className="p-2.5 bg-white border border-amber-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                        className="p-2.5 bg-white border border-[#D6AD55]/40 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-[#D6AD55]"
                       />
                       <div className="flex gap-2">
                         <input
                           type="number"
                           id="custom-item-price-input"
                           placeholder="السعر (ج.م)"
-                          className="w-full p-2.5 bg-white border border-amber-200 rounded-xl text-xs font-bold text-slate-800 outline-none"
+                          className="w-full p-2.5 bg-white border border-[#D6AD55]/40 rounded-xl text-xs font-bold text-slate-800 outline-none focus:border-[#D6AD55]"
                           min="0"
                         />
                         <button
@@ -335,7 +337,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                             priceInput.value = '';
                             setNoticeMsg(`تمت إضافة "${name}"! اضغط على "حفظ جميع الأسعار" في الأسفل لتثبيتها.`);
                           }}
-                          className="bg-[#0F172A] hover:bg-black text-[#FACC15] px-4 py-2.5 rounded-xl font-black text-xs shrink-0 cursor-pointer shadow-sm"
+                          className="bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/40 px-4 py-2.5 rounded-xl font-black text-xs shrink-0 cursor-pointer shadow-sm"
                         >
                           إضافة
                         </button>
@@ -373,7 +375,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                               min="0"
                               value={p.price === 0 ? '' : p.price}
                               onChange={(e) => handleProfilePriceChange(p.id, e.target.value === '' ? 0 : Number(e.target.value))}
-                              className="w-28 p-2 text-left bg-slate-50 border-2 border-slate-150 rounded-xl font-bold font-mono focus:border-[#0F172A] focus:bg-white outline-none"
+                              className="w-28 p-2 text-left bg-slate-50 border-2 border-slate-150 rounded-xl font-bold font-mono focus:border-[#D6AD55] focus:bg-white outline-none"
                             />
                             <span className="text-xs text-slate-400 font-extrabold font-mono">L.E / m²</span>
                           </div>
@@ -417,7 +419,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
                                 min="0"
                                 value={a.price === 0 ? '' : a.price}
                                 onChange={(e) => handleAddonPriceChange(a.id, e.target.value === '' ? 0 : Number(e.target.value))}
-                                className="w-28 p-2 text-left bg-slate-50 border-2 border-slate-150 rounded-xl font-bold font-mono focus:border-[#0F172A] focus:bg-white outline-none"
+                                className="w-28 p-2 text-left bg-slate-50 border-2 border-slate-150 rounded-xl font-bold font-mono focus:border-[#D6AD55] focus:bg-white outline-none"
                               />
                               <span className="text-xs text-slate-400 font-extrabold font-mono">
                                 {a.id === 'panda' ? 'L.E / m²' : a.isFlat ? `L.E ${a.unit || 'قطعة'}` : 'L.E / m²'}
@@ -448,7 +450,7 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
               <button
                 onClick={handleReset}
                 disabled={!isOnline}
-                className="w-full sm:w-auto text-xs font-black text-slate-600 hover:text-[#0F172A] hover:bg-white px-4 py-3 rounded-xl border border-slate-200 hover:border-slate-350 transition flex items-center gap-2 justify-center cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto text-xs font-black text-slate-600 hover:text-[#171717] hover:bg-white px-4 py-3 rounded-xl border border-slate-200 hover:border-[#D6AD55]/50 transition flex items-center gap-2 justify-center cursor-pointer disabled:opacity-50"
               >
                 <RefreshCw size={14} />
                 <span>{confirmReset ? 'اضغط مجدداً لتأكيد إعادة التعيين' : 'إعادة تعيين للإعدادات الافتراضية'}</span>
@@ -464,11 +466,11 @@ export const DevSettingsModal: React.FC<DevSettingsModalProps> = ({
               <button
                 onClick={handleSave}
                 disabled={!isOnline}
-                className="flex-1 sm:flex-none text-xs font-black bg-[#FACC15] hover:bg-[#E2B90F] disabled:opacity-50 text-[#0F172A] px-6 py-3 rounded-xl shadow transition duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
+                className="flex-1 sm:flex-none text-xs font-black bg-[#D6AD55] hover:bg-[#B88A35] disabled:opacity-50 text-[#171717] px-6 py-3 rounded-xl shadow transition duration-150 flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 {saveSuccess ? (
                   <>
-                    <Check size={14} className="text-[#0F172A]" />
+                    <Check size={14} className="text-[#171717]" />
                     <span>تم حفظ التعديلات!</span>
                   </>
                 ) : (

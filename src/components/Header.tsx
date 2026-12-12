@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Phone, MessageCircle, Facebook, Instagram, Settings, FileText, Save, Check, Users } from 'lucide-react';
 import { motion } from 'motion/react';
-import { BRAND_LOGO_URL, GOLDEN_HOME_PHONES, GOLDEN_HOME_SOCIALS } from '../constants';
+import { BRAND_LOGO_URL, GOLDEN_HOME_SOCIALS } from '../constants';
 import { ContactSelectModal } from './ContactSelectModal';
 import { ConnectionStatusBadge } from './pwa/ConnectionStatusBadge';
 import { PWAInstallButton } from './pwa/PWAInstallButton';
@@ -44,7 +44,7 @@ export default function Header({
   };
 
   return (
-    <header className="bg-[#0F172A] text-white py-6 border-b-4 border-[#FACC15] shadow-lg print:hidden">
+    <header className="bg-[#171717] text-white py-6 border-b-4 border-[#D6AD55] shadow-lg print:hidden">
       <div className="max-w-5xl mx-auto px-4 flex flex-col gap-6 text-right">
         {/* Brand Area and dense links line */}
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
@@ -56,15 +56,16 @@ export default function Header({
             <img 
               src={BRAND_LOGO_URL} 
               alt="GOLDEN HOME Logo" 
-              className="w-16 h-16 rounded-2xl border-2 border-[#FACC15] object-contain bg-[#141414] shadow-md print:border-slate-800"
+              className="w-16 h-16 rounded-2xl border-2 border-[#D6AD55] object-contain bg-[#171717] shadow-md print:border-slate-800"
               referrerPolicy="no-referrer"
             />
             <div className="text-right">
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight leading-none font-display text-white print:text-[#0F172A] flex items-center gap-2">
-                GOLDEN HOME
+              <h1 dir="ltr" className="text-2xl sm:text-3xl font-black tracking-tight leading-none font-display text-white print:text-[#171717] inline-flex items-center gap-2">
+                <span className="text-[#D6AD55]">GOLDEN</span>
+                <span className="text-white print:text-[#171717]">HOME</span>
               </h1>
               <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                <p className="text-[#94A3B8] text-[10px] sm:text-xs font-bold tracking-widest uppercase print:text-slate-500">UPVC WINDOWS & DOORS SOLUTIONS</p>
+                <p className="text-[#F1DDAA]/80 text-[10px] sm:text-xs font-bold tracking-widest uppercase print:text-slate-500">UPVC WINDOWS & DOORS SOLUTIONS</p>
                 {syncStatus && <ConnectionStatusBadge syncStatus={syncStatus} onSyncNow={onSyncNow} />}
               </div>
             </div>
@@ -82,19 +83,23 @@ export default function Header({
               disabled={justSaved}
               className={`${
                 justSaved 
-                  ? 'bg-teal-600 hover:bg-teal-700' 
-                  : 'bg-emerald-600 hover:bg-emerald-700'
-              } text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-md shadow-emerald-950/20 group/btn`}
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-500' 
+                  : 'bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] border-[#F1DDAA]/50'
+              } border font-extrabold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shadow-md group/btn`}
               title="حفظ عرض السعر الحالي تلقائياً"
             >
               {justSaved ? (
                 <>
-                  <Check size={14} className="text-white animate-bounce" />
+                  <span className="w-6 h-6 rounded-lg bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                    <Check size={13} className="text-white animate-bounce" />
+                  </span>
                   <span>تم حفظ العرض بنجاح! ✓</span>
                 </>
               ) : (
                 <>
-                  <Save size={14} className="text-white" />
+                  <span className="w-6 h-6 rounded-lg bg-[#171717]/15 border border-[#171717]/20 flex items-center justify-center shrink-0">
+                    <Save size={13} className="text-[#171717]" />
+                  </span>
                   <span>حفظ عرض السعر</span>
                 </>
               )}
@@ -104,10 +109,12 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenSavedQuotes}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-md shadow-indigo-950/20 group/btn"
+              className="bg-white/[0.06] hover:bg-[#D6AD55]/18 text-white border border-[#D6AD55]/35 hover:border-[#D6AD55] font-extrabold text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shadow-sm group/btn"
               title="عرض وإدارة عروض الأسعار المحفوظة في GOLDEN HOME"
             >
-              <FileText size={14} className="text-white" />
+              <span className="w-6 h-6 rounded-lg glass-icon-dark flex items-center justify-center shrink-0">
+                <FileText size={13} className="text-[#D6AD55]" />
+              </span>
               <span>عروض الأسعار {savedQuotesCount > 0 ? `(${savedQuotesCount})` : ''}</span>
             </button>
 
@@ -116,10 +123,12 @@ export default function Header({
               <button
                 type="button"
                 onClick={onOpenCustomers}
-                className="bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-md shadow-emerald-950/20 group/btn"
+                className="bg-white/[0.06] hover:bg-[#D6AD55]/18 text-white border border-[#D6AD55]/35 hover:border-[#D6AD55] font-extrabold text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shadow-sm group/btn"
                 title="عرض وإدارة قائمة العملاء المسجلين في قاعدة البيانات السحابية"
               >
-                <Users size={14} className="text-[#FACC15]" />
+                <span className="w-6 h-6 rounded-lg glass-icon-dark flex items-center justify-center shrink-0">
+                  <Users size={13} className="text-[#D6AD55]" />
+                </span>
                 <span>دليل العملاء {typeof customersCount === 'number' && customersCount > 0 ? `(${customersCount})` : ''}</span>
               </button>
             )}
@@ -131,55 +140,62 @@ export default function Header({
             <button
               type="button"
               onClick={onOpenDevSettings}
-              className="bg-[#FACC15] hover:bg-[#E2B90F] text-[#0F172A] font-extrabold text-xs px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-md shadow-amber-955/20 group/btn"
+              className="bg-[#FFD43B] hover:bg-[#f5c418] text-[#171717] border border-[#FFD43B] font-extrabold text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shadow-md group/btn"
               title="تعديل جدول الأسعار الأساسية للمصنع"
             >
-              <Settings size={14} className="text-[#0F172A] group-hover/btn:rotate-90 transition-transform duration-300" />
+              <span className="w-6 h-6 rounded-lg bg-[#171717]/15 border border-[#171717]/20 flex items-center justify-center shrink-0">
+                <Settings size={13} className="text-[#171717] group-hover/btn:rotate-90 transition-transform duration-300" />
+              </span>
               <span>إعدادات المطور</span>
             </button>
 
-            {/* Phones */}
-            <div className="flex gap-2">
-              {GOLDEN_HOME_PHONES.map((phone) => (
-                <a 
-                  key={phone.id}
-                  href={phone.telLink} 
-                  className="bg-slate-800 hover:bg-slate-700 text-white font-mono font-bold text-xs px-3 py-2 rounded-xl border border-slate-700/50 transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-sm"
-                >
-                  <Phone size={12} className="text-[#FACC15]" />
-                  <span>{phone.display}</span>
-                </a>
-              ))}
-            </div>
+            {/* Merged Contact Numbers Button (Single Green #25D366 Button) */}
+            <button
+              type="button"
+              onClick={() => setContactModalType('phone')}
+              className="bg-[#25D366] hover:bg-[#20ba5a] text-white border border-[#25D366] font-extrabold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shadow-md"
+              title="عرض أرقام التواصل والاتصال المباشر"
+            >
+              <span className="w-5 h-5 rounded-md bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                <Phone size={12} className="text-white" />
+              </span>
+              <span>أرقام التواصل</span>
+            </button>
 
-            {/* Green WhatsApp Button */}
+            {/* WhatsApp Button (Original WhatsApp Green) */}
             <button 
               type="button"
               onClick={() => setContactModalType('whatsapp')}
-              className="bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 active:scale-95 cursor-pointer shadow-md shadow-green-950/10"
+              className="bg-[#25D366]/18 hover:bg-[#25D366]/30 text-white border border-[#25D366]/70 hover:border-[#25D366] font-bold text-xs px-3 py-2 rounded-xl transition-all flex items-center gap-2 active:scale-95 cursor-pointer shadow-sm"
             >
-              <MessageCircle size={14} className="text-white" />
+              <span className="w-6 h-6 rounded-lg bg-[#25D366] flex items-center justify-center shrink-0 shadow-xs">
+                <MessageCircle size={13} className="text-white" />
+              </span>
               <span>واتساب</span>
             </button>
 
-            {/* Social channels (Facebook & Instagram only) */}
+            {/* Social channels (Facebook Blue & Instagram Gradient — original brand colors) */}
             <div className="flex gap-2">
               <a 
                 href={GOLDEN_HOME_SOCIALS.facebook} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="bg-[#1877F2] hover:bg-[#155fc0] text-white px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+                className="bg-[#1877F2]/18 hover:bg-[#1877F2]/30 text-white border border-[#1877F2]/60 hover:border-[#1877F2] px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
               >
-                <Facebook size={13} />
+                <span className="w-5 h-5 rounded-md bg-[#1877F2] flex items-center justify-center shrink-0 shadow-xs">
+                  <Facebook size={12} className="text-white" />
+                </span>
                 <span className="hidden sm:inline">فيسبوك</span>
               </a>
               <a 
                 href={GOLDEN_HOME_SOCIALS.instagram} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className="bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F56040] hover:opacity-95 text-white px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
+                className="bg-gradient-to-tr from-[#F58529]/18 via-[#DD2A7B]/18 to-[#8134AF]/18 hover:from-[#F58529]/30 hover:via-[#DD2A7B]/30 hover:to-[#8134AF]/30 text-white border border-[#DD2A7B]/60 hover:border-[#DD2A7B] px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm active:scale-95 cursor-pointer"
               >
-                <Instagram size={13} />
+                <span className="w-5 h-5 rounded-md bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] flex items-center justify-center shrink-0 shadow-xs">
+                  <Instagram size={12} className="text-white" />
+                </span>
                 <span className="hidden sm:inline">إنستغرام</span>
               </a>
             </div>

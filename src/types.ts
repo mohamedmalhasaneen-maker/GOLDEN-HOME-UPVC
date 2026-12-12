@@ -50,6 +50,7 @@ export interface QuoteItem {
   addons: string[];
   quantity?: number;
   fixedPrice?: number;
+  isCollapsed?: boolean;
 }
 
 export interface CalculatedItem extends QuoteItem {

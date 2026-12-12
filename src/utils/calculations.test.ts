@@ -75,3 +75,30 @@ test('computes percentage and cash discounts with additional notes accurately', 
   assert.equal(clampedCashSummary.discountAmount, 2000);
   assert.equal(clampedCashSummary.finalPrice, 0);
 });
+
+test('includes collapsed items identically in total area and price calculations', () => {
+  const expandedItems: QuoteItem[] = [
+    {
+      id: 10,
+      title: 'شباك 1',
+      itemType: 'window',
+      width: 150,
+      height: 120,
+      profile: 'premier',
+      opening: 'جرار',
+      innerType: 'glass',
+      glassType: 'أبيض شفاف',
+      addons: ['pleated'],
+      quantity: 2,
+      isCollapsed: false,
+    },
+  ];
+  const collapsedItems: QuoteItem[] = expandedItems.map((it) => ({ ...it, isCollapsed: true }));
+
+  const expandedResult = calculateQuoteTotals(expandedItems, PROFILES, ADDONS);
+  const collapsedResult = calculateQuoteTotals(collapsedItems, PROFILES, ADDONS);
+
+  assert.equal(collapsedResult.totalArea, expandedResult.totalArea);
+  assert.equal(collapsedResult.totalPrice, expandedResult.totalPrice);
+  assert.equal(collapsedResult.itemsCalculated[0].itemTotal, expandedResult.itemsCalculated[0].itemTotal);
+});

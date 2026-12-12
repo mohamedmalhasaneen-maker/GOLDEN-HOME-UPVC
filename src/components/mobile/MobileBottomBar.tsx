@@ -29,11 +29,11 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           onClick={() => setActiveMainTab('input')}
           className={`flex-1 flex flex-col items-center py-2 px-2 rounded-xl transition-all cursor-pointer ${
             activeMainTab === 'input'
-              ? 'text-[#0F172A] font-black bg-slate-100'
+              ? 'text-[#171717] font-black bg-[#F1DDAA]/35 border border-[#D6AD55]/45'
               : 'text-slate-500 font-bold hover:text-slate-800'
           }`}
         >
-          <Calculator size={20} className={activeMainTab === 'input' ? 'text-[#0F172A]' : 'text-slate-400'} />
+          <Calculator size={20} className={activeMainTab === 'input' ? 'text-[#B88A35]' : 'text-slate-400'} />
           <span className="text-xs mt-0.5 leading-tight">الحاسبة</span>
         </button>
 
@@ -42,7 +42,7 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           <button
             type="button"
             onClick={onAddNewItem}
-            className="w-13 h-13 bg-[#0F172A] hover:bg-black text-[#FACC15] rounded-2xl flex items-center justify-center shadow-lg shadow-slate-900/30 active:scale-90 transition-all cursor-pointer border-2 border-[#FACC15]"
+            className="w-13 h-13 bg-[#171717] hover:bg-black text-[#D6AD55] rounded-2xl flex items-center justify-center shadow-lg shadow-black/30 active:scale-90 transition-all cursor-pointer border-2 border-[#D6AD55]"
             title="إضافة بند جديد"
           >
             <Plus size={26} strokeWidth={2.5} />
@@ -55,11 +55,11 @@ export const MobileBottomBar: React.FC<MobileBottomBarProps> = ({
           onClick={() => setActiveMainTab('quote')}
           className={`flex-1 flex flex-col items-center py-2 px-2 rounded-xl transition-all cursor-pointer ${
             activeMainTab === 'quote'
-              ? 'text-[#0F172A] font-black bg-slate-100'
+              ? 'text-[#171717] font-black bg-[#F1DDAA]/35 border border-[#D6AD55]/45'
               : 'text-slate-500 font-bold hover:text-slate-800'
           }`}
         >
-          <FileText size={20} className={activeMainTab === 'quote' ? 'text-[#0F172A]' : 'text-slate-400'} />
+          <FileText size={20} className={activeMainTab === 'quote' ? 'text-[#B88A35]' : 'text-slate-400'} />
           <span className="text-xs mt-0.5 leading-tight">معاينة العرض</span>
         </button>
       </div>

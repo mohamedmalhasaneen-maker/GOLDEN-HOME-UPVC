@@ -44,6 +44,16 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
   const itemNumber = String(index + 1).padStart(2, '0');
   const [isAddonsOpen, setIsAddonsOpen] = useState(false);
   const [showPreview, setShowPreview] = useState(false);
+  const isCollapsed = Boolean(item.isCollapsed);
+  const profileName = profiles[item.profile]?.name || item.profile;
+  const itemTypeLabel =
+    item.itemType === 'door'
+      ? 'باب'
+      : item.itemType === 'balcony'
+      ? 'بلكونة'
+      : item.itemType === 'armored_door'
+      ? 'باب مصفح'
+      : 'شباك';
 
   const activeAddonsCount = item.addons.filter(key => addons[key]).length;
 
@@ -131,16 +141,16 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
       dir="rtl"
     >
       {/* Top Header Card Bar */}
-      <div className="bg-[#0F172A] text-white p-3 flex items-center justify-between gap-2 border-b-2 border-[#FACC15]">
+      <div className="bg-[#171717] text-white p-3 flex items-center justify-between gap-2 border-b-2 border-[#D6AD55]">
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <span className="bg-[#FACC15] text-[#0F172A] text-xs font-black px-2 py-0.5 rounded-lg shrink-0">
+          <span className="bg-[#D6AD55] text-[#171717] text-xs font-black px-2 py-0.5 rounded-lg shrink-0">
             بند {itemNumber}
           </span>
           <input
             type="text"
             value={item.title}
             onChange={(e) => updateItem(item.id, 'title', e.target.value)}
-            className="bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-white font-extrabold text-xs p-1.5 rounded-xl outline-none focus:border-[#FACC15] w-full min-w-0"
+            className="bg-white/10 hover:bg-white/15 border border-white/15 text-white font-extrabold text-xs p-1.5 rounded-xl outline-none focus:border-[#D6AD55] w-full min-w-0"
             placeholder="اسم البند (مثال: شباك غرفة المعيشة)"
           />
         </div>
@@ -149,11 +159,27 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
+            onClick={() => updateItem(item.id, 'isCollapsed', !isCollapsed)}
+            data-testid={`mobile-toggle-collapse-item-${item.id}`}
+            aria-expanded={!isCollapsed}
+            aria-label={isCollapsed ? 'توسيع البند' : 'تصغير البند'}
+            title={isCollapsed ? 'توسيع البند' : 'تصغير البند'}
+            className={`p-1.5 rounded-xl transition border cursor-pointer active:scale-95 ${
+              isCollapsed
+                ? 'bg-[#D6AD55] text-[#171717] border-[#D6AD55]'
+                : 'glass-icon-dark text-[#D6AD55] border-[#D6AD55]/45 hover:bg-[#D6AD55]/20'
+            }`}
+          >
+            {isCollapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowPreview(!showPreview)}
             className={`p-1.5 rounded-xl transition text-xs font-bold ${
               showPreview 
-                ? 'bg-amber-400 text-[#0F172A]' 
-                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                ? 'bg-[#D6AD55] text-[#171717]' 
+                : 'glass-icon-dark text-slate-300 hover:text-[#D6AD55]'
             }`}
             title="معاينة الشباك"
           >
@@ -164,7 +190,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
             <button
               type="button"
               onClick={() => onDuplicateItem(item)}
-              className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition"
+              className="p-1.5 glass-icon-dark hover:text-[#D6AD55] text-slate-300 rounded-xl transition"
               title="نسخ هذا البند"
             >
               <Copy size={15} />
@@ -182,6 +208,50 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
         </div>
       </div>
 
+      {/* Compact Summary Strip When Collapsed */}
+      {isCollapsed && (
+        <div
+          data-testid={`mobile-collapsed-summary-item-${item.id}`}
+          className="bg-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs"
+        >
+          <div className="min-w-0 flex flex-col gap-1">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="bg-[#171717] text-[#D6AD55] px-2 py-0.5 rounded-md font-black text-[10px]">
+                {itemTypeLabel}
+              </span>
+              <span className="font-extrabold text-[#171717] text-[11px] truncate max-w-[160px]">
+                {profileName}
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] text-slate-500 font-bold">
+              {item.itemType !== 'armored_door' && (
+                <span className="font-mono" dir="ltr">
+                  {item.width}×{item.height} cm ({item.area.toFixed(2)}m²)
+                </span>
+              )}
+              <span>• الكمية: {item.quantity || 1}</span>
+            </div>
+          </div>
+          <div className="shrink-0 text-left">
+            <span className="block text-[9px] text-slate-400 font-bold">الإجمالي</span>
+            <span className="text-sm font-black font-mono text-[#171717] bg-[#F1DDAA]/45 border border-[#D6AD55]/55 px-2.5 py-0.5 rounded-lg inline-block">
+              {formatCurrency(item.itemTotal)}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Collapsible Full Body */}
+      <AnimatePresence initial={false}>
+        {!isCollapsed && (
+          <motion.div
+            key="mobile-expanded-body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeInOut' }}
+            className="overflow-hidden"
+          >
       {/* Dynamic Visual Preview Collapsible */}
       <AnimatePresence>
         {showPreview && (
@@ -189,9 +259,9 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="bg-slate-900 p-4 border-b border-slate-800 overflow-hidden"
+            className="bg-[#171717] p-4 border-b border-white/10 overflow-hidden"
           >
-            <div className="flex items-center justify-between text-[#FACC15] mb-2 text-xs font-black">
+            <div className="flex items-center justify-between text-[#D6AD55] mb-2 text-xs font-black">
               <span>معاينة الرسومية للفتحة</span>
               <button 
                 onClick={() => setShowPreview(false)}
@@ -228,8 +298,8 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                   onClick={() => handleItemTypeSelect(typeObj.id as any)}
                   className={`relative py-2.5 px-2 text-center rounded-xl text-xs font-black transition-all duration-200 ease-out cursor-pointer select-none active:scale-95 ${
                     isSelected
-                      ? 'bg-[#0F172A] text-[#FACC15] shadow-md shadow-slate-900/20 scale-[1.02]'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-200/60'
+                      ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 shadow-md shadow-black/15 scale-[1.02]'
+                      : 'text-slate-600 hover:text-[#171717] hover:bg-[#F1DDAA]/25'
                   }`}
                 >
                   <span>{typeObj.label}</span>
@@ -244,10 +314,10 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
           <div className="bg-slate-50 border border-slate-200/80 p-3 rounded-2xl space-y-2">
             <div className="flex items-center justify-between text-xs font-black text-slate-700">
               <span className="flex items-center gap-1.5">
-                <Ruler size={14} className="text-[#0F172A]" />
+                <Ruler size={14} className="text-[#B88A35]" />
                 <span>المقاسات (سم)</span>
               </span>
-              <span className="bg-[#0F172A] text-[#FACC15] px-2 py-0.5 rounded-md font-mono text-[11px]">
+              <span className="bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 px-2 py-0.5 rounded-md font-mono text-[11px]">
                 المساحة: {item.area.toFixed(2)} م²
                 {isMinAreaApplied && ' (حد أدنى 1م²)'}
               </span>
@@ -265,7 +335,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                   value={item.width || ''}
                   onChange={(e) => updateItem(item.id, 'width', e.target.value === '' ? 0 : Number(e.target.value))}
                   placeholder="0"
-                  className="w-full p-2.5 bg-white border-2 border-slate-200 focus:border-[#0F172A] focus:ring-2 focus:ring-[#FACC15] rounded-xl outline-none text-center font-black font-mono text-sm text-[#0F172A]"
+                  className="w-full p-2.5 bg-white border-2 border-slate-200 focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/35 rounded-xl outline-none text-center font-black font-mono text-sm text-[#171717]"
                 />
               </div>
 
@@ -284,14 +354,14 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                   value={item.height || ''}
                   onChange={(e) => updateItem(item.id, 'height', e.target.value === '' ? 0 : Number(e.target.value))}
                   placeholder="0"
-                  className="w-full p-2.5 bg-white border-2 border-slate-200 focus:border-[#0F172A] focus:ring-2 focus:ring-[#FACC15] rounded-xl outline-none text-center font-black font-mono text-sm text-[#0F172A]"
+                  className="w-full p-2.5 bg-white border-2 border-slate-200 focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/35 rounded-xl outline-none text-center font-black font-mono text-sm text-[#171717]"
                 />
               </div>
             </div>
           </div>
         ) : (
-          <div className="bg-amber-50 border border-amber-200 p-3 rounded-2xl">
-            <label className="block text-xs font-black text-amber-900 mb-1">
+          <div className="bg-[#F1DDAA]/25 border border-[#D6AD55]/50 p-3 rounded-2xl">
+            <label className="block text-xs font-black text-[#171717] mb-1">
               السعر المقطوع للباب المصفح (ج.م)
             </label>
             <input
@@ -299,7 +369,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
               inputMode="decimal"
               value={item.fixedPrice || 14500}
               onChange={(e) => updateItem(item.id, 'fixedPrice', Number(e.target.value))}
-              className="w-full p-2.5 bg-white border-2 border-amber-300 rounded-xl font-mono font-black text-center text-amber-900 text-sm"
+              className="w-full p-2.5 bg-white border-2 border-[#D6AD55]/60 rounded-xl font-mono font-black text-center text-[#171717] text-sm"
             />
           </div>
         )}
@@ -313,7 +383,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
             <select
               value={item.profile}
               onChange={(e) => updateItem(item.id, 'profile', e.target.value)}
-              className="w-full p-3 bg-white border-2 border-slate-200 rounded-xl text-xs font-black text-[#0F172A] focus:border-[#0F172A] focus:ring-2 focus:ring-[#FACC15] outline-none appearance-none cursor-pointer pr-3 pl-8"
+              className="w-full p-3 bg-white border-2 border-slate-200 rounded-xl text-xs font-black text-[#171717] focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/35 outline-none appearance-none cursor-pointer pr-3 pl-8"
             >
               {(Object.values(profiles) as Profile[]).map((p) => (
                 <option key={p.id} value={p.id}>
@@ -336,7 +406,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
               <select
                 value={item.opening}
                 onChange={(e) => updateItem(item.id, 'opening', e.target.value)}
-                className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-black text-[#0F172A] focus:border-[#0F172A] outline-none appearance-none pr-2.5 pl-6"
+                className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-black text-[#171717] focus:border-[#D6AD55] outline-none appearance-none pr-2.5 pl-6"
               >
                 {OPENING_TYPES.map((op) => (
                   <option key={op} value={op}>
@@ -358,7 +428,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                 value={item.glassType}
                 onChange={(e) => updateItem(item.id, 'glassType', e.target.value)}
                 disabled={item.innerType === 'panel'}
-                className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-black text-[#0F172A] focus:border-[#0F172A] outline-none appearance-none disabled:bg-slate-100 disabled:text-slate-400 pr-2.5 pl-6"
+                className="w-full p-2.5 bg-white border-2 border-slate-200 rounded-xl text-xs font-black text-[#171717] focus:border-[#D6AD55] outline-none appearance-none disabled:bg-slate-100 disabled:text-slate-400 pr-2.5 pl-6"
               >
                 {GLASS_TYPES.map((gt) => (
                   <option key={gt} value={gt}>
@@ -383,7 +453,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                   onClick={() => updateItem(item.id, 'hingePanes', panes)}
                   className={`px-3 py-1 rounded-lg text-xs font-black transition ${
                     (item.hingePanes || 'ضلفة') === panes
-                      ? 'bg-[#0F172A] text-[#FACC15]'
+                      ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45'
                       : 'bg-white text-slate-600 border border-slate-200'
                   }`}
                 >
@@ -411,8 +481,8 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                 onClick={() => updateItem(item.id, 'innerType', it.id)}
                 className={`py-1.5 px-1 text-center rounded-lg text-xs font-black transition ${
                   (item.innerType || 'glass') === it.id
-                    ? 'bg-[#0F172A] text-white'
-                    : 'text-slate-600 hover:bg-slate-200/60'
+                    ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40'
+                    : 'text-slate-600 hover:bg-[#F1DDAA]/25'
                 }`}
               >
                 {it.label}
@@ -428,17 +498,17 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
             <button
               type="button"
               onClick={() => updateItem(item.id, 'quantity', Math.max(1, (item.quantity || 1) - 1))}
-              className="w-8 h-8 bg-slate-200 hover:bg-slate-300 text-[#0F172A] font-black rounded-lg text-sm flex items-center justify-center active:scale-95"
+              className="w-8 h-8 bg-slate-200 hover:bg-slate-300 text-[#171717] font-black rounded-lg text-sm flex items-center justify-center active:scale-95"
             >
               -
             </button>
-            <span className="font-mono font-black text-base px-2 text-[#0F172A]">
+            <span className="font-mono font-black text-base px-2 text-[#171717]">
               {item.quantity || 1}
             </span>
             <button
               type="button"
               onClick={() => updateItem(item.id, 'quantity', (item.quantity || 1) + 1)}
-              className="w-8 h-8 bg-[#0F172A] text-[#FACC15] font-black rounded-lg text-sm flex items-center justify-center active:scale-95"
+              className="w-8 h-8 bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 font-black rounded-lg text-sm flex items-center justify-center active:scale-95"
             >
               +
             </button>
@@ -450,13 +520,15 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
           <button
             type="button"
             onClick={() => setIsAddonsOpen(!isAddonsOpen)}
-            className="w-full p-2.5 bg-slate-100 hover:bg-slate-200/80 rounded-xl flex items-center justify-between text-xs font-black text-[#0F172A] transition"
+            className="w-full p-2.5 bg-slate-100 hover:bg-[#F1DDAA]/25 rounded-xl flex items-center justify-between text-xs font-black text-[#171717] transition"
           >
             <div className="flex items-center gap-2">
-              <SlidersHorizontal size={15} className="text-[#0F172A]" />
+              <span className="glass-icon-light p-1 rounded-md text-[#B88A35] inline-flex items-center justify-center">
+                <SlidersHorizontal size={13} />
+              </span>
               <span>الخيارات والإضافات الخاصة</span>
               {activeAddonsCount > 0 && (
-                <span className="bg-[#0F172A] text-[#FACC15] text-[10px] font-black px-2 py-0.2 rounded-md">
+                <span className="bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 text-[10px] font-black px-2 py-0.2 rounded-md">
                   محدد ({activeAddonsCount})
                 </span>
               )}
@@ -485,16 +557,16 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                       onClick={() => toggleAddon(item.id, addon.id)}
                       className={`w-full p-2.5 rounded-xl border text-right text-xs transition flex items-center justify-between gap-2 cursor-pointer ${
                         isChecked
-                          ? 'bg-[#0F172A] border-[#0F172A] text-white font-extrabold shadow-sm'
+                          ? 'bg-[#171717] border-[#D6AD55] text-[#F1DDAA] font-extrabold shadow-sm'
                           : isDisabled
                           ? 'bg-slate-100 border-slate-200 text-slate-400 opacity-60 cursor-not-allowed'
-                          : 'bg-white border-slate-200 hover:border-slate-300 text-slate-700 font-bold'
+                          : 'bg-white border-slate-200 hover:border-[#D6AD55]/60 text-slate-700 font-bold'
                       }`}
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <div className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
                           isChecked 
-                            ? 'bg-[#FACC15] border-[#FACC15] text-[#0F172A]' 
+                            ? 'bg-[#D6AD55] border-[#D6AD55] text-[#171717]' 
                             : 'border-slate-300'
                         }`}>
                           {isChecked && <Check size={12} strokeWidth={3} />}
@@ -506,7 +578,7 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
                       </div>
 
                       <span className={`text-[10px] font-mono shrink-0 px-1.5 py-0.5 rounded font-bold ${
-                        isChecked ? 'bg-slate-800 text-[#FACC15]' : 'bg-slate-100 text-slate-500'
+                        isChecked ? 'bg-white/10 text-[#D6AD55]' : 'bg-slate-100 text-slate-500'
                       }`}>
                         {addon.price > 0 ? `+${addon.price} ج.م` : 'مجاناً'}
                       </span>
@@ -519,10 +591,10 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
         </div>
 
         {/* Item Subtotal Footer */}
-        <div className="bg-slate-900 text-white p-3 rounded-xl flex items-center justify-between border-t-2 border-[#FACC15]">
+        <div className="bg-[#171717] text-white p-3 rounded-xl flex items-center justify-between border-t-2 border-[#D6AD55]">
           <div>
             <p className="text-[10px] text-slate-400 font-bold">إجمالي تكلفة البند الحالي:</p>
-            <p className="text-base font-black font-mono text-[#FACC15]">
+            <p className="text-base font-black font-mono text-[#D6AD55]">
               {formatCurrency(item.itemTotal)}
             </p>
           </div>
@@ -532,6 +604,9 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
           </div>
         </div>
       </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

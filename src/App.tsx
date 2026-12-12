@@ -58,16 +58,37 @@ const formatCurrency = (value: number) => {
   }).format(value) + ' ج.م';
 };
 
+const DRAFT_STORAGE_KEY = 'goldenhome_draft_state';
+
+function readLocalDraft(): {
+  customer?: CustomerInfo;
+  items?: QuoteItem[];
+  activeMainTab?: 'input' | 'quote';
+  updatedAt?: number;
+} | null {
+  try {
+    const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const syncStatus = useOfflineSyncState();
   const isDbHydratedRef = useRef(false);
+  const initialDraftRef = useRef(readLocalDraft());
 
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [isDevModalOpen, setIsDevModalOpen] = useState(false);
   const [isSavedQuotesModalOpen, setIsSavedQuotesModalOpen] = useState(false);
   const [isCustomersModalOpen, setIsCustomersModalOpen] = useState(false);
   const [passwordTarget, setPasswordTarget] = useState<'quotes' | 'customers' | null>(null);
-  const [activeMainTab, setActiveMainTab] = useState<'input' | 'quote'>('input');
+  const [activeMainTab, setActiveMainTab] = useState<'input' | 'quote'>(
+    () => initialDraftRef.current?.activeMainTab || 'input'
+  );
 
   const [savedCustomers, setSavedCustomers] = useState<SavedCustomer[]>(() => {
     try {
@@ -232,6 +253,8 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
+    let unsubscribeQuotes: (() => void) | null = null;
+    let unsubscribeCustomers: (() => void) | null = null;
 
     // 1. Fast local hydration from IndexedDB (works 100% offline)
     initializeAndMigrateStorage()
@@ -242,7 +265,9 @@ export default function App() {
         setProfiles(hydrated.profiles);
         setAddons(hydrated.addons);
         setTheme(hydrated.theme);
-        if (hydrated.draft) {
+
+        const localDraftUpdatedAt = initialDraftRef.current?.updatedAt || 0;
+        if (hydrated.draft && (!initialDraftRef.current || (hydrated.draft.updatedAt || 0) >= localDraftUpdatedAt)) {
           if (hydrated.draft.customer) setCustomer(hydrated.draft.customer);
           if (Array.isArray(hydrated.draft.items) && hydrated.draft.items.length > 0) {
             setItems(hydrated.draft.items);
@@ -260,39 +285,50 @@ export default function App() {
     // 2. Warm brand logo image inside IndexedDB asset cache
     void warmCoreBrandAssets(BRAND_LOGO_URL);
 
-    // 3. Online cloud hydration & real-time Firestore listeners
-    fetchQuotesFromAllSources();
-    fetchCustomersFromAllSources();
+    // 3. Online cloud hydration & real-time Firestore listeners (only attach when online)
+    const startCloudSyncListeners = () => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+      fetchQuotesFromAllSources();
+      fetchCustomersFromAllSources();
 
-    const unsubscribeQuotes = subscribeToQuotes((liveQuotes) => {
-      if (liveQuotes && liveQuotes.length > 0) {
-        void mergeQuotesWithPendingQueue(liveQuotes).then((merged) => {
-          if (!active) return;
-          setSavedQuotes(merged);
-          void replaceAllQuotesInDb(merged);
-          syncCustomersFromQuotesList(merged);
-          try {
-            localStorage.setItem('goldenhome_saved_quotes', JSON.stringify(merged));
-          } catch (e) {}
+      if (!unsubscribeQuotes) {
+        unsubscribeQuotes = subscribeToQuotes((liveQuotes) => {
+          if (liveQuotes && liveQuotes.length > 0) {
+            void mergeQuotesWithPendingQueue(liveQuotes).then((merged) => {
+              if (!active) return;
+              setSavedQuotes(merged);
+              void replaceAllQuotesInDb(merged);
+              syncCustomersFromQuotesList(merged);
+              try {
+                localStorage.setItem('goldenhome_saved_quotes', JSON.stringify(merged));
+              } catch (e) {}
+            });
+          }
         });
       }
-    });
 
-    const unsubscribeCustomers = subscribeToCustomers((liveCustomers) => {
-      if (liveCustomers && liveCustomers.length > 0) {
-        void mergeCustomersWithPendingQueue(liveCustomers).then((merged) => {
-          if (!active) return;
-          setSavedCustomers(merged);
-          void replaceAllCustomersInDb(merged);
-          try {
-            localStorage.setItem('goldenhome_saved_customers', JSON.stringify(merged));
-          } catch (e) {}
+      if (!unsubscribeCustomers) {
+        unsubscribeCustomers = subscribeToCustomers((liveCustomers) => {
+          if (liveCustomers && liveCustomers.length > 0) {
+            void mergeCustomersWithPendingQueue(liveCustomers).then((merged) => {
+              if (!active) return;
+              setSavedCustomers(merged);
+              void replaceAllCustomersInDb(merged);
+              try {
+                localStorage.setItem('goldenhome_saved_customers', JSON.stringify(merged));
+              } catch (e) {}
+            });
+          }
         });
       }
-    });
+    };
+
+    startCloudSyncListeners();
+    window.addEventListener('online', startCloudSyncListeners);
 
     return () => {
       active = false;
+      window.removeEventListener('online', startCloudSyncListeners);
       if (typeof unsubscribeQuotes === 'function') unsubscribeQuotes();
       if (typeof unsubscribeCustomers === 'function') unsubscribeCustomers();
     };
@@ -366,46 +402,58 @@ export default function App() {
     localStorage.removeItem('goldenhome_custom_addons');
   };
 
-  const [customer, setCustomer] = useState<CustomerInfo>({
-    name: '',
-    phone: '',
-    address: '',
-    date: new Date().toISOString().split('T')[0],
-    deliveryDate: '',
-    discountType: 'cash',
-    discountValue: 0,
-    notes: '',
-    notesAmount: 0,
-    additionalNotes: []
-  });
-
-  const [items, setItems] = useState<QuoteItem[]>([
-    {
-      id: Date.now(),
-      title: 'بند رقم 1 (مثال: شباك غرفه)',
-      itemType: 'window',
-      width: 120,
-      height: 120,
-      profile: 'newline',
-      opening: 'جرار',
-      innerType: 'glass',
-      glassType: 'أبيض شفاف',
-      addons: [],
-      quantity: 1
+  const [customer, setCustomer] = useState<CustomerInfo>(() => (
+    initialDraftRef.current?.customer || {
+      name: '',
+      phone: '',
+      address: '',
+      date: new Date().toISOString().split('T')[0],
+      deliveryDate: '',
+      discountType: 'cash',
+      discountValue: 0,
+      notes: '',
+      notesAmount: 0,
+      additionalNotes: []
     }
-  ]);
+  ));
 
-  // Persist user's active quote draft & selections into IndexedDB automatically (works offline & survives reload)
+  const [items, setItems] = useState<QuoteItem[]>(() => (
+    Array.isArray(initialDraftRef.current?.items) && initialDraftRef.current.items.length > 0
+      ? initialDraftRef.current.items
+      : [
+          {
+            id: Date.now(),
+            title: 'بند رقم 1 (مثال: شباك غرفه)',
+            itemType: 'window',
+            width: 120,
+            height: 120,
+            profile: 'newline',
+            opening: 'جرار',
+            innerType: 'glass',
+            glassType: 'أبيض شفاف',
+            addons: [],
+            quantity: 1
+          }
+        ]
+  ));
+
+  // Persist user's active quote draft & selections synchronously to localStorage + IndexedDB (works 100% offline & survives instant reload)
   useEffect(() => {
+    const draftPayload = {
+      customer,
+      items,
+      activeMainTab,
+      updatedAt: Date.now(),
+    };
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draftPayload));
+    } catch {
+      // Ignore quota errors on synchronous backup
+    }
     if (!isDbHydratedRef.current) return;
     const timer = setTimeout(() => {
-      void saveDraftQuoteState({
-        customer,
-        items,
-        activeMainTab,
-        updatedAt: Date.now(),
-      });
-    }, 250);
+      void saveDraftQuoteState(draftPayload);
+    }, 80);
     return () => clearTimeout(timer);
   }, [customer, items, activeMainTab]);
 
@@ -424,7 +472,8 @@ export default function App() {
         innerType: 'glass',
         glassType: 'أبيض شفاف',
         addons: [],
-        quantity: 1
+        quantity: 1,
+        isCollapsed: false,
       }
     ]);
   };
@@ -436,6 +485,7 @@ export default function App() {
       ...itemToDuplicate,
       id: newId,
       title: `${itemToDuplicate.title} (نسخة)`,
+      isCollapsed: false,
     };
     setItems(prev => [...prev, newItem]);
   };
@@ -728,7 +778,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen ${theme === 'dark' ? 'dark-mode' : ''} bg-[#F8F9FA] text-[#1A1A1A] font-sans selection:bg-yellow-200 selection:text-[#0F172A] transition-colors duration-300`} dir="rtl">
+    <div className={`min-h-screen ${theme === 'dark' ? 'dark-mode' : ''} bg-[#F8F9FA] text-[#171717] font-sans selection:bg-[#F1DDAA] selection:text-[#171717] transition-colors duration-300`} dir="rtl">
       {/* 1. Ground-up Mobile-Dedicated View (Mobile Only < md) */}
       <MobileView
         customer={customer}
@@ -782,10 +832,12 @@ export default function App() {
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-3xl border-2 border-slate-200 border-r-8 border-r-[#0F172A] p-8 mb-12 print:hidden overflow-hidden relative shadow-sm"
+              className="bg-white rounded-3xl border-2 border-slate-200 border-r-8 border-r-[#D6AD55] p-8 mb-12 print:hidden overflow-hidden relative shadow-sm"
             >
-              <h2 className="text-2xl font-display font-black text-[#0F172A] mb-4 flex items-center gap-3">
-                <Calculator className="text-[#0F172A]" size={26} />
+              <h2 className="text-2xl font-display font-black text-[#171717] mb-4 flex items-center gap-3">
+                <span className="glass-icon-light p-2 rounded-xl text-[#B88A35] inline-flex items-center justify-center shrink-0">
+                  <Calculator size={24} />
+                </span>
                 بوابة GOLDEN HOME للتسعير التفاعلي
               </h2>
               <p className="text-slate-500 leading-relaxed text-base max-w-3xl">
@@ -801,8 +853,8 @@ export default function App() {
               onClick={() => setActiveMainTab('input')}
               className={`flex-1 py-3 px-3 sm:px-5 rounded-xl font-black text-sm transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer relative z-10 select-none ${
                 activeMainTab === 'input'
-                  ? 'bg-[#0F172A] text-[#FACC15] shadow-md shadow-slate-900/10'
-                  : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-200'
+                  ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/50 shadow-md shadow-black/10'
+                  : 'text-slate-600 hover:text-[#171717] hover:bg-[#F1DDAA]/25'
               }`}
             >
               <Calculator size={18} />
@@ -812,8 +864,8 @@ export default function App() {
               onClick={() => setActiveMainTab('quote')}
               className={`flex-1 py-3 px-3 sm:px-5 rounded-xl font-black text-sm transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer relative z-10 select-none ${
                 activeMainTab === 'quote'
-                  ? 'bg-[#0F172A] text-[#FACC15] shadow-md shadow-slate-900/10'
-                  : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-200'
+                  ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/50 shadow-md shadow-black/10'
+                  : 'text-slate-600 hover:text-[#171717] hover:bg-[#F1DDAA]/25'
               }`}
             >
               <FileText size={18} />
@@ -857,9 +909,11 @@ export default function App() {
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={addNewItem}
-                className="hidden md:flex items-center gap-3 bg-[#0F172A] hover:bg-black text-white px-10 py-5 rounded-2xl font-black text-xl shadow-lg transition-all w-full md:w-auto justify-center cursor-pointer"
+                className="hidden md:flex items-center gap-3 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/60 px-10 py-5 rounded-2xl font-black text-xl shadow-lg transition-all w-full md:w-auto justify-center cursor-pointer"
               >
-                <Plus size={28} />
+                <span className="glass-icon-dark p-1.5 rounded-xl text-[#F1DDAA] inline-flex items-center justify-center">
+                  <Plus size={24} />
+                </span>
                 إضافة بند جديد (شباك / باب)
               </motion.button>
             </div>
@@ -901,17 +955,19 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setIsQrModalOpen(true)}
-                className="px-3.5 py-1.5 bg-[#0F172A]/5 hover:bg-[#FACC15] hover:text-[#0F172A] text-[#0F172A] border border-slate-200 hover:border-transparent transition-all duration-200 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm hover:shadow active:scale-95 cursor-pointer"
+                className="px-3.5 py-1.5 bg-[#171717]/5 hover:bg-[#D6AD55] hover:text-[#171717] text-[#171717] border border-slate-200 hover:border-[#D6AD55] transition-all duration-200 rounded-xl text-xs font-black flex items-center gap-1.5 shadow-sm hover:shadow active:scale-95 cursor-pointer"
               >
-                <QrCode size={13} />
+                <span className="glass-icon-light p-1 rounded-md text-[#B88A35] inline-flex items-center justify-center">
+                  <QrCode size={12} />
+                </span>
                 <span>رمز الاستجابة السريعة (QR)</span>
               </button>
             </div>
-            <div className="flex gap-4 text-xs font-black uppercase text-[#0F172A]">
+            <div className="flex gap-4 text-xs font-black uppercase text-[#171717]">
               <span>خامات معتمدة</span>
-              <span>•</span>
+              <span className="text-[#D6AD55]">•</span>
               <span>تركيب احترافي</span>
-              <span>•</span>
+              <span className="text-[#D6AD55]">•</span>
               <span>معاينة مجانية</span>
             </div>
           </footer>
@@ -967,6 +1023,7 @@ export default function App() {
             onSaveCustomer={handleSaveCustomer}
             onDeleteCustomer={handleDeleteCustomer}
             onRefresh={fetchCustomersFromAllSources}
+            isOnline={syncStatus.isOnline}
           />
         )}
       </AnimatePresence>

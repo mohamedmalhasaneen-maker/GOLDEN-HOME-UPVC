@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
 import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { warmOfflineRuntimeCache } from './pwa/offlineCache';
 import './index.css';
 
 // Register Service Worker safely with graceful fallback
@@ -11,6 +12,7 @@ try {
     registerSW({
       immediate: true,
       onRegisteredSW(_swUrl, registration) {
+        void warmOfflineRuntimeCache();
         if (registration) {
           // Periodically check for SW updates while user is online
           setInterval(() => {

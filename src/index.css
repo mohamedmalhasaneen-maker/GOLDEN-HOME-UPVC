@@ -25,67 +25,84 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Subtle Translucent Glass Icon Containers (Golden Home Black & Gold) */
+.glass-icon-light {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.88), rgba(241, 221, 170, 0.28));
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(214, 173, 85, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 6px rgba(23, 23, 23, 0.06);
+}
+
+.glass-icon-dark {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(214, 173, 85, 0.1));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(214, 173, 85, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
 /* Official PDF Paper Sheet — Always crisp white paper & dark ink regardless of app theme */
 .pdf-paper-sheet {
   background-color: #ffffff !important;
-  color: #0f172a !important;
+  color: #171717 !important;
   box-sizing: border-box;
 }
 
 /* Dark Mode Core Theme overrides (only active on screen and strictly excluded from .pdf-paper-sheet) */
 @media screen {
   .dark-mode {
-    background-color: #0F172A !important;
-    color: #F1F5F9 !important;
+    background-color: #171717 !important;
+    color: #F5F5F5 !important;
   }
 
   .dark-mode.min-h-screen {
-    background-color: #0B0F19 !important;
+    background-color: #111111 !important;
   }
 
   .dark-mode .bg-white:not(.pdf-paper-sheet):not(.pdf-paper-sheet *) {
-    background-color: #131B2E !important;
-    color: #F8FAFC !important;
-    border-color: #1E293B !important;
+    background-color: #1F1F1F !important;
+    color: #FFFFFF !important;
+    border-color: #2E2E2E !important;
   }
 
   .dark-mode .bg-slate-50:not(.pdf-paper-sheet *) {
-    background-color: #0F172A !important;
-    color: #F1F5F9 !important;
+    background-color: #171717 !important;
+    color: #F5F5F5 !important;
   }
 
   .dark-mode .bg-slate-100:not(.pdf-paper-sheet *) {
-    background-color: #1E293B !important;
-    color: #F1F5F9 !important;
+    background-color: #262626 !important;
+    color: #F5F5F5 !important;
   }
 
   .dark-mode .bg-\[\#F8F9FA\]:not(.pdf-paper-sheet *) {
-    background-color: #0B0F19 !important;
+    background-color: #111111 !important;
   }
 
   .dark-mode .bg-\[\#E8EEF5\]:not(.pdf-paper-sheet *) {
-    background-color: #0B1120 !important;
+    background-color: #141414 !important;
   }
 
   .dark-mode .bg-\[\#F1F5F9\]:not(.pdf-paper-sheet *) {
-    background-color: #131B2E !important;
-    border-color: #1E293B !important;
+    background-color: #1F1F1F !important;
+    border-color: #2E2E2E !important;
   }
 
   .dark-mode input:not([type="checkbox"]):not([type="radio"]),
   .dark-mode select,
   .dark-mode textarea {
-    background-color: #0F172A !important;
-    color: #F8FAFC !important;
-    border-color: #1E293B !important;
+    background-color: #171717 !important;
+    color: #FFFFFF !important;
+    border-color: #333333 !important;
   }
 
   .dark-mode input:not([type="checkbox"]):not([type="radio"]):focus,
   .dark-mode select:focus,
   .dark-mode textarea:focus {
-    background-color: #1E293B !important;
-    border-color: #FACC15 !important;
-    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2) !important;
+    background-color: #242424 !important;
+    border-color: #D6AD55 !important;
+    box-shadow: 0 0 0 2px rgba(214, 173, 85, 0.25) !important;
   }
 
   .dark-mode .border-slate-150\/80:not(.pdf-paper-sheet *),
@@ -94,23 +111,24 @@ body {
   .dark-mode .border-slate-200\/80:not(.pdf-paper-sheet *),
   .dark-mode .border-slate-200\/90:not(.pdf-paper-sheet *),
   .dark-mode .border-slate-100:not(.pdf-paper-sheet *) {
-    border-color: #1E293B !important;
+    border-color: #2E2E2E !important;
   }
 
   .dark-mode .border-slate-350:not(.pdf-paper-sheet *) {
-    border-color: #475569 !important;
+    border-color: #4A4A4A !important;
   }
 
-  .dark-mode .text-\[\#0F172A\]:not(.pdf-paper-sheet):not(.pdf-paper-sheet *):not(.bg-\[\#FACC15\]):not(.bg-\[\#FACC15\] *) {
-    color: #FACC15 !important;
+  .dark-mode .text-\[\#0F172A\]:not(.pdf-paper-sheet):not(.pdf-paper-sheet *):not(.bg-\[\#D6AD55\]):not(.bg-\[\#D6AD55\] *),
+  .dark-mode .text-\[\#171717\]:not(.pdf-paper-sheet):not(.pdf-paper-sheet *):not(.bg-\[\#D6AD55\]):not(.bg-\[\#D6AD55\] *) {
+    color: #D6AD55 !important;
   }
 
   .dark-mode .text-\[\#1A1A1A\]:not(.pdf-paper-sheet *) {
-    color: #E2E8F0 !important;
+    color: #E5E5E5 !important;
   }
 
   .dark-mode .text-slate-900:not(.pdf-paper-sheet):not(.pdf-paper-sheet *) {
-    color: #F8FAFC !important;
+    color: #FFFFFF !important;
   }
 
   .dark-mode .text-slate-800:not(.pdf-paper-sheet *) {

@@ -18,7 +18,7 @@ import {
   Instagram 
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { BRAND_LOGO_URL, GOLDEN_HOME_PHONES, GOLDEN_HOME_SOCIALS } from '../../constants';
+import { BRAND_LOGO_URL, GOLDEN_HOME_SOCIALS } from '../../constants';
 import { ContactSelectModal } from '../ContactSelectModal';
 import { ConnectionStatusBadge } from '../pwa/ConnectionStatusBadge';
 import { PWAInstallButton } from '../pwa/PWAInstallButton';
@@ -66,22 +66,23 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
   return (
     <>
       {/* Mobile Top App Bar */}
-      <header className="sticky top-0 z-40 bg-[#0F172A] text-white border-b-2 border-[#FACC15] shadow-md px-3 py-2.5 print:hidden">
+      <header className="sticky top-0 z-40 bg-[#171717] text-white border-b-2 border-[#D6AD55] shadow-md px-3 py-2.5 print:hidden">
         <div className="flex items-center justify-between gap-2">
           {/* Brand Logo & Name */}
           <div className="flex items-center gap-2.5 min-w-0">
             <img 
               src={BRAND_LOGO_URL} 
               alt="GOLDEN HOME Logo" 
-              className="w-10 h-10 rounded-xl border border-[#FACC15] object-contain bg-[#141414] shadow-sm shrink-0"
+              className="w-10 h-10 rounded-xl border border-[#D6AD55] object-contain bg-[#171717] shadow-sm shrink-0"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-black text-sm text-white font-display tracking-tight truncate">
-                  GOLDEN HOME
+                <span dir="ltr" className="font-black text-sm font-display tracking-tight truncate inline-flex items-center gap-1">
+                  <span className="text-[#D6AD55]">GOLDEN</span>
+                  <span className="text-white">HOME</span>
                 </span>
               </div>
-              <p className="text-[#94A3B8] text-[9px] font-bold tracking-widest uppercase truncate">
+              <p className="text-[#F1DDAA]/75 text-[9px] font-bold tracking-widest uppercase truncate">
                 UPVC WINDOWS & DOORS
               </p>
             </div>
@@ -94,10 +95,10 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               type="button"
               onClick={handleAutoSave}
               disabled={justSaved}
-              className={`p-2 rounded-xl text-xs font-black transition-all flex items-center gap-1 active:scale-95 cursor-pointer ${
+              className={`p-2 rounded-xl text-xs font-black transition-all flex items-center gap-1 active:scale-95 cursor-pointer border ${
                 justSaved 
-                  ? 'bg-teal-500 text-white' 
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
+                  ? 'bg-emerald-600 border-emerald-500 text-white' 
+                  : 'glass-icon-dark text-[#D6AD55] hover:bg-[#D6AD55]/20'
               }`}
               title="حفظ تلقائي"
             >
@@ -112,18 +113,18 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             <button
               type="button"
               onClick={() => setContactModalType('whatsapp')}
-              className="p-2 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl transition active:scale-95 shadow-sm flex items-center justify-center cursor-pointer"
+              className="p-2 bg-[#25D366]/20 hover:bg-[#25D366]/30 border border-[#25D366] text-[#25D366] rounded-xl transition active:scale-95 shadow-sm flex items-center justify-center cursor-pointer backdrop-blur-xs"
               title="تواصل عبر واتساب"
             >
               <MessageCircle size={16} />
             </button>
 
-            {/* Direct Phone Call Button */}
+            {/* Merged Green Phone Call Button */}
             <button
               type="button"
               onClick={() => setContactModalType('phone')}
-              className="p-2 bg-slate-800 hover:bg-slate-700 text-[#FACC15] rounded-xl border border-slate-700 transition active:scale-95 cursor-pointer"
-              title="اتصال بالمبيعات"
+              className="p-2 bg-[#25D366] hover:bg-[#20ba5a] border border-[#25D366] text-white rounded-xl transition active:scale-95 shadow-sm flex items-center justify-center cursor-pointer"
+              title="أرقام التواصل"
             >
               <Phone size={16} />
             </button>
@@ -132,7 +133,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
             <button
               type="button"
               onClick={() => setIsDrawerOpen(true)}
-              className="p-2 bg-[#FACC15] text-[#0F172A] rounded-xl font-black transition active:scale-95 shadow-sm"
+              className="p-2 bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] rounded-xl font-black transition active:scale-95 shadow-sm cursor-pointer"
               title="القائمة"
             >
               <Menu size={18} />
@@ -142,7 +143,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
 
         {/* Slim PWA Status & Quick Install Bar */}
         {syncStatus && (
-          <div className="mt-2 pt-2 border-t border-slate-800/90 flex items-center justify-between gap-2">
+          <div className="mt-2 pt-2 border-t border-white/10 flex items-center justify-between gap-2">
             <ConnectionStatusBadge syncStatus={syncStatus} onSyncNow={onSyncNow} compact />
             <PWAInstallButton variant="compact" />
           </div>
@@ -159,7 +160,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsDrawerOpen(false)}
-              className="fixed inset-0 bg-slate-950/70 backdrop-blur-sm cursor-pointer"
+              className="fixed inset-0 bg-black/70 backdrop-blur-sm cursor-pointer"
             />
 
             {/* Drawer Content */}
@@ -168,25 +169,28 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 25, stiffness: 280 }}
-              className="relative w-full max-w-xs bg-[#0F172A] text-white h-full shadow-2xl flex flex-col z-10 overflow-y-auto"
+              className="relative w-full max-w-xs bg-[#171717] text-white h-full shadow-2xl flex flex-col z-10 overflow-y-auto border-l border-[#D6AD55]/30"
               dir="rtl"
             >
               {/* Drawer Header */}
-              <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/80">
+              <div className="p-4 border-b border-[#D6AD55]/30 flex items-center justify-between bg-[#141414]">
                 <div className="flex items-center gap-3">
                   <img 
                     src={BRAND_LOGO_URL} 
                     alt="GOLDEN HOME Logo" 
-                    className="w-10 h-10 rounded-xl border border-[#FACC15] object-contain bg-[#141414]"
+                    className="w-10 h-10 rounded-xl border border-[#D6AD55] object-contain bg-[#171717]"
                   />
                   <div>
-                    <h3 className="font-black text-sm text-white">GOLDEN HOME</h3>
-                    <p className="text-[10px] text-[#FACC15] font-bold">GOLDEN HOME للـ UPVC</p>
+                    <h3 dir="ltr" className="font-black text-sm inline-flex items-center gap-1">
+                      <span className="text-[#D6AD55]">GOLDEN</span>
+                      <span className="text-white">HOME</span>
+                    </h3>
+                    <p className="text-[10px] text-[#F1DDAA] font-bold">GOLDEN HOME للـ UPVC</p>
                   </div>
                 </div>
                 <button
                   onClick={() => setIsDrawerOpen(false)}
-                  className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition"
+                  className="p-2 rounded-xl glass-icon-dark text-white/70 hover:text-[#D6AD55] transition cursor-pointer"
                 >
                   <X size={18} />
                 </button>
@@ -195,21 +199,21 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
               {/* Drawer Body Items */}
               <div className="p-4 space-y-3 flex-1">
                 {/* Theme Toggle */}
-                <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/60 flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-slate-300">مظهر التطبيق:</span>
+                <div className="bg-white/[0.05] p-3 rounded-2xl border border-white/10 flex items-center justify-between">
+                  <span className="text-xs font-extrabold text-white/80">مظهر التطبيق:</span>
                   <button
                     type="button"
                     onClick={onToggleTheme}
-                    className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-black flex items-center gap-1.5 transition active:scale-95"
+                    className="px-3 py-1.5 bg-white/10 hover:bg-[#D6AD55]/20 text-white border border-[#D6AD55]/30 rounded-xl text-xs font-black flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
                   >
                     {theme === 'dark' ? (
                       <>
-                        <Sun size={14} className="text-[#FACC15]" />
+                        <Sun size={14} className="text-[#D6AD55]" />
                         <span>مظهر فاتح</span>
                       </>
                     ) : (
                       <>
-                        <Moon size={14} className="text-indigo-300" />
+                        <Moon size={14} className="text-[#D6AD55]" />
                         <span>مظهر داكن</span>
                       </>
                     )}
@@ -219,7 +223,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                 {/* PWA Status & Install inside Drawer */}
                 {syncStatus && (
                   <div className="space-y-2">
-                    <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700/60 flex items-center justify-between gap-2">
+                    <div className="bg-white/[0.05] p-3 rounded-2xl border border-white/10 flex items-center justify-between gap-2">
                       <ConnectionStatusBadge syncStatus={syncStatus} onSyncNow={onSyncNow} />
                     </div>
                     <PWAInstallButton variant="drawer" />
@@ -228,7 +232,7 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
 
                 {/* Quick App Actions */}
                 <div className="space-y-2 pt-1">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                  <p className="text-[10px] font-black text-[#F1DDAA]/70 uppercase tracking-widest px-1">
                     قوائم النظام والحسابات
                   </p>
 
@@ -238,13 +242,15 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                       setIsDrawerOpen(false);
                       onOpenSavedQuotes();
                     }}
-                    className="w-full p-3 bg-indigo-600/20 border border-indigo-500/30 hover:bg-indigo-600/30 text-indigo-200 rounded-2xl font-black text-xs flex items-center justify-between transition active:scale-98"
+                    className="w-full p-3 bg-white/[0.05] border border-[#D6AD55]/30 hover:bg-[#D6AD55]/15 text-white rounded-2xl font-black text-xs flex items-center justify-between transition active:scale-98 cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
-                      <FileText size={16} className="text-indigo-400" />
+                      <span className="w-7 h-7 rounded-lg glass-icon-dark flex items-center justify-center shrink-0">
+                        <FileText size={14} className="text-[#D6AD55]" />
+                      </span>
                       <span>عروض الأسعار المحفوظة</span>
                     </div>
-                    <span className="bg-indigo-500 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-lg">
+                    <span className="bg-[#D6AD55] text-[#171717] text-[11px] font-extrabold px-2 py-0.5 rounded-lg">
                       {savedQuotesCount}
                     </span>
                   </button>
@@ -255,13 +261,15 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                       setIsDrawerOpen(false);
                       onOpenCustomers();
                     }}
-                    className="w-full p-3 bg-emerald-600/20 border border-emerald-500/30 hover:bg-emerald-600/30 text-emerald-200 rounded-2xl font-black text-xs flex items-center justify-between transition active:scale-98"
+                    className="w-full p-3 bg-white/[0.05] border border-[#D6AD55]/30 hover:bg-[#D6AD55]/15 text-white rounded-2xl font-black text-xs flex items-center justify-between transition active:scale-98 cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
-                      <Users size={16} className="text-emerald-400" />
+                      <span className="w-7 h-7 rounded-lg glass-icon-dark flex items-center justify-center shrink-0">
+                        <Users size={14} className="text-[#D6AD55]" />
+                      </span>
                       <span>دليل العملاء المسجلين</span>
                     </div>
-                    <span className="bg-emerald-500 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-lg">
+                    <span className="bg-[#D6AD55] text-[#171717] text-[11px] font-extrabold px-2 py-0.5 rounded-lg">
                       {customersCount}
                     </span>
                   </button>
@@ -272,19 +280,21 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                       setIsDrawerOpen(false);
                       onOpenDevSettings();
                     }}
-                    className="w-full p-3 bg-[#FACC15]/15 border border-[#FACC15]/30 hover:bg-[#FACC15]/25 text-amber-200 rounded-2xl font-black text-xs flex items-center justify-between transition active:scale-98"
+                    className="w-full p-3 bg-[#FFD43B] hover:bg-[#f5c418] border border-[#FFD43B] text-[#171717] rounded-2xl font-black text-xs flex items-center justify-between transition active:scale-98 cursor-pointer shadow-sm"
                   >
                     <div className="flex items-center gap-2.5">
-                      <Settings size={16} className="text-[#FACC15]" />
+                      <span className="w-7 h-7 rounded-lg bg-[#171717]/15 border border-[#171717]/20 flex items-center justify-center shrink-0">
+                        <Settings size={14} className="text-[#171717]" />
+                      </span>
                       <span>إعدادات المطور والمشرف</span>
                     </div>
-                    <ChevronLeft size={14} className="text-slate-400" />
+                    <ChevronLeft size={14} className="text-[#171717]" />
                   </button>
                 </div>
 
                 {/* Quick Tools */}
-                <div className="space-y-2 pt-2 border-t border-slate-800">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                <div className="space-y-2 pt-2 border-t border-white/10">
+                  <p className="text-[10px] font-black text-[#F1DDAA]/70 uppercase tracking-widest px-1">
                     روابط سريعة
                   </p>
 
@@ -294,47 +304,53 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                       setIsDrawerOpen(false);
                       onOpenQr();
                     }}
-                    className="w-full p-3 bg-slate-800/80 hover:bg-slate-800 text-slate-200 rounded-2xl font-bold text-xs flex items-center justify-between border border-slate-700/60 transition active:scale-98"
+                    className="w-full p-3 bg-white/[0.05] hover:bg-[#D6AD55]/15 text-white rounded-2xl font-bold text-xs flex items-center justify-between border border-white/10 hover:border-[#D6AD55]/40 transition active:scale-98 cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
-                      <QrCode size={16} className="text-teal-400" />
+                      <span className="w-7 h-7 rounded-lg glass-icon-dark flex items-center justify-center shrink-0">
+                        <QrCode size={14} className="text-[#D6AD55]" />
+                      </span>
                       <span>رمز الاستجابة السريعة (QR Code)</span>
                     </div>
-                    <ChevronLeft size={14} className="text-slate-500" />
+                    <ChevronLeft size={14} className="text-white/50" />
                   </button>
                 </div>
 
                 {/* Social Media & Communication Channels */}
-                <div className="pt-3 border-t border-slate-800 space-y-2">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                <div className="pt-3 border-t border-white/10 space-y-2">
+                  <p className="text-[10px] font-black text-[#F1DDAA]/70 uppercase tracking-widest px-1">
                     صفحاتنا ووسائل التواصل الاجتماعي
                   </p>
                   
-                  {/* Green WhatsApp Button */}
+                  {/* WhatsApp Button (Original Green) */}
                   <button
                     type="button"
                     onClick={() => {
                       setIsDrawerOpen(false);
                       setContactModalType('whatsapp');
                     }}
-                    className="w-full p-3 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-2xl font-black text-xs flex items-center justify-between shadow-md transition active:scale-98 cursor-pointer"
+                    className="w-full p-3 bg-[#25D366]/18 hover:bg-[#25D366]/28 border border-[#25D366]/65 text-white rounded-2xl font-black text-xs flex items-center justify-between shadow-md transition active:scale-98 cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
-                      <MessageCircle size={18} className="text-white" />
+                      <span className="w-7 h-7 rounded-lg bg-[#25D366] flex items-center justify-center shrink-0 shadow-xs">
+                        <MessageCircle size={15} className="text-white" />
+                      </span>
                       <span>واتساب المبيعات المباشر</span>
                     </div>
-                    <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-lg font-mono">اختيار الرقم</span>
+                    <span className="text-[10px] bg-white/10 text-white px-2 py-0.5 rounded-lg font-mono">اختيار الرقم</span>
                   </button>
 
-                  {/* Facebook & Instagram Only */}
+                  {/* Facebook & Instagram Only (Original Brand Colors) */}
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <a
                       href={GOLDEN_HOME_SOCIALS.facebook}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2.5 bg-[#1877F2] hover:bg-[#155fc0] text-white rounded-xl text-center font-bold text-xs flex flex-col items-center justify-center gap-1 active:scale-95 shadow-sm"
+                      className="p-2.5 bg-[#1877F2]/18 hover:bg-[#1877F2]/28 text-white border border-[#1877F2]/60 rounded-xl text-center font-bold text-xs flex flex-col items-center justify-center gap-1 active:scale-95 shadow-sm transition"
                     >
-                      <Facebook size={18} />
+                      <span className="w-7 h-7 rounded-lg bg-[#1877F2] flex items-center justify-center shadow-xs">
+                        <Facebook size={15} className="text-white" />
+                      </span>
                       <span className="text-[10px]">فيسبوك</span>
                     </a>
 
@@ -342,39 +358,44 @@ export const MobileHeader: React.FC<MobileHeaderProps> = ({
                       href={GOLDEN_HOME_SOCIALS.instagram}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="p-2.5 bg-gradient-to-r from-[#833AB4] via-[#FD1D1D] to-[#F56040] text-white rounded-xl text-center font-bold text-xs flex flex-col items-center justify-center gap-1 active:scale-95 shadow-sm"
+                      className="p-2.5 bg-gradient-to-tr from-[#F58529]/18 via-[#DD2A7B]/18 to-[#8134AF]/18 hover:from-[#F58529]/28 hover:via-[#DD2A7B]/28 hover:to-[#8134AF]/28 text-white border border-[#DD2A7B]/60 rounded-xl text-center font-bold text-xs flex flex-col items-center justify-center gap-1 active:scale-95 shadow-sm transition"
                     >
-                      <Instagram size={18} />
+                      <span className="w-7 h-7 rounded-lg bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] flex items-center justify-center shadow-xs">
+                        <Instagram size={15} className="text-white" />
+                      </span>
                       <span className="text-[10px]">إنستغرام</span>
                     </a>
                   </div>
                 </div>
 
-                {/* Sales Phones (Clickable tel: links) */}
-                <div className="pt-3 border-t border-slate-800 space-y-2">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1">
+                {/* Merged Sales Phone Button (Single Green #25D366 Button) */}
+                <div className="pt-3 border-t border-white/10 space-y-2">
+                  <p className="text-[10px] font-black text-[#F1DDAA]/70 uppercase tracking-widest px-1">
                     أرقام المبيعات والدعم الفني
                   </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {GOLDEN_HOME_PHONES.map((phone) => (
-                      <a
-                        key={phone.id}
-                        href={phone.telLink}
-                        onClick={() => setIsDrawerOpen(false)}
-                        className="p-2.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-center font-mono font-bold text-xs text-[#FACC15] border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer"
-                      >
-                        <Phone size={13} />
-                        <span>{phone.display}</span>
-                      </a>
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsDrawerOpen(false);
+                      setContactModalType('phone');
+                    }}
+                    className="w-full p-3 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-2xl font-black text-xs flex items-center justify-between shadow-md transition active:scale-98 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="w-7 h-7 rounded-lg bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                        <Phone size={15} className="text-white" />
+                      </span>
+                      <span>أرقام التواصل المباشر</span>
+                    </div>
+                    <span className="text-[10px] bg-white/20 text-white px-2 py-0.5 rounded-lg font-mono">عرض الأرقام</span>
+                  </button>
                 </div>
               </div>
 
               {/* Drawer Footer */}
-              <div className="p-4 border-t border-slate-800 bg-slate-900/90 text-center">
-                <p className="text-[10px] font-extrabold text-slate-400 flex items-center justify-center gap-1">
-                  <ShieldCheck size={12} className="text-emerald-400" />
+              <div className="p-4 border-t border-white/10 bg-[#141414] text-center">
+                <p className="text-[10px] font-extrabold text-white/60 flex items-center justify-center gap-1">
+                  <ShieldCheck size={12} className="text-[#D6AD55]" />
                   <span>GOLDEN HOME • خامات معتمدة وتركيب احترافي</span>
                 </p>
               </div>

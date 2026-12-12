@@ -50,7 +50,7 @@ export const ConnectionStatusBadge: React.FC<ConnectionStatusBadgeProps> = ({
       <span className="whitespace-nowrap">{label}</span>
 
       {!compact && pendingCount > 0 && (
-        <span className="bg-amber-400 text-[#0F172A] text-[10px] font-black px-1.5 py-0.2 rounded-md">
+        <span className="bg-[#D6AD55] text-[#171717] text-[10px] font-black px-1.5 py-0.2 rounded-md">
           {pendingCount}
         </span>
       )}
@@ -60,7 +60,7 @@ export const ConnectionStatusBadge: React.FC<ConnectionStatusBadgeProps> = ({
           type="button"
           onClick={onSyncNow}
           disabled={syncState === 'syncing'}
-          className="mr-1 px-2 py-0.5 bg-[#FACC15] hover:bg-[#E2B90F] text-[#0F172A] rounded-lg text-[10px] font-black flex items-center gap-1 cursor-pointer transition disabled:opacity-60"
+          className="mr-1 px-2 py-0.5 bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] rounded-lg text-[10px] font-black flex items-center gap-1 cursor-pointer transition disabled:opacity-60"
           title="مزامنة البيانات المحفوظة الآن"
         >
           <RefreshCw size={10} className={syncState === 'syncing' ? 'animate-spin' : ''} />

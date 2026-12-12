@@ -94,10 +94,12 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
       {/* Header */}
       <div 
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-slate-900 text-white p-3.5 flex items-center justify-between cursor-pointer border-b-2 border-[#FACC15]"
+        className="bg-[#171717] text-white p-3.5 flex items-center justify-between cursor-pointer border-b-2 border-[#D6AD55]"
       >
         <div className="flex items-center gap-2">
-          <User className="text-[#FACC15]" size={18} />
+          <span className="glass-icon-dark p-1 rounded-lg text-[#D6AD55] inline-flex items-center justify-center">
+            <User size={16} />
+          </span>
           <span className="font-black text-xs sm:text-sm">بيانات العميل والمعاينة</span>
           {customer.name?.trim() && (
             <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.2 rounded-md truncate max-w-[120px]">
@@ -113,7 +115,7 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                 e.stopPropagation();
                 onOpenCustomersModal();
               }}
-              className="text-[10px] font-black bg-emerald-700 hover:bg-emerald-800 text-white px-2.5 py-1 rounded-lg flex items-center gap-1"
+              className="text-[10px] font-black bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer"
             >
               <Users size={12} />
               <span>الدليل</span>
@@ -147,7 +149,7 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                   }}
                   onFocus={() => setShowSuggestions(true)}
                   placeholder="أدخل اسم العميل (مثال: أ. محمد أحمد)"
-                  className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 focus:border-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#FACC15] rounded-xl outline-none font-bold text-xs text-[#0F172A]"
+                  className="w-full py-2.5 pr-3 pl-9 bg-slate-50 border-2 border-slate-200 focus:border-[#D6AD55] focus:bg-white focus:ring-2 focus:ring-[#D6AD55]/35 rounded-xl outline-none font-bold text-xs text-[#171717]"
                 />
                 <User size={16} className="absolute left-3 top-3 text-slate-400 pointer-events-none" />
               </div>
@@ -176,13 +178,13 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                         key={s.id}
                         type="button"
                         onClick={() => handleApplyCustomer(s)}
-                        className="w-full text-right p-2.5 hover:bg-slate-50 border-b border-slate-100 last:border-0 transition flex items-center justify-between text-xs cursor-pointer"
+                        className="w-full text-right p-2.5 hover:bg-[#F1DDAA]/25 border-b border-slate-100 last:border-0 transition flex items-center justify-between text-xs cursor-pointer"
                       >
-                        <div className="font-extrabold text-[#0F172A]">
+                        <div className="font-extrabold text-[#171717]">
                           {s.name}
                           {s.address && <span className="block text-[10px] text-slate-400 font-normal">{s.address}</span>}
                         </div>
-                        <span className="text-[11px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
+                        <span className="text-[11px] font-mono text-[#171717] font-bold bg-[#F1DDAA]/35 px-2 py-0.5 rounded-lg border border-[#D6AD55]/45">
                           {s.phone}
                         </span>
                       </button>
@@ -205,7 +207,7 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                     value={customer.phone}
                     onChange={(e) => onChange('phone', e.target.value)}
                     placeholder="010xxxxxxx"
-                    className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 focus:border-[#0F172A] focus:bg-white rounded-xl outline-none font-bold font-mono text-xs text-[#0F172A]"
+                    className="w-full py-2.5 pr-2.5 pl-8 text-right bg-slate-50 border-2 border-slate-200 focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/35 focus:bg-white rounded-xl outline-none font-bold font-mono text-xs text-[#171717]"
                   />
                   <Phone size={14} className="absolute left-2.5 top-3 text-slate-400 pointer-events-none" />
                 </div>
@@ -220,7 +222,7 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                     type="text"
                     value={customer.date}
                     onChange={(e) => onChange('date', e.target.value)}
-                    className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 focus:border-[#0F172A] focus:bg-white rounded-xl outline-none font-bold text-xs text-[#0F172A]"
+                    className="w-full py-2.5 pr-2.5 pl-8 bg-slate-50 border-2 border-slate-200 focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/35 focus:bg-white rounded-xl outline-none font-bold text-xs text-[#171717]"
                   />
                   <Calendar size={14} className="absolute left-2.5 top-3 text-slate-400 pointer-events-none" />
                 </div>
@@ -238,7 +240,7 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                   value={customer.address}
                   onChange={(e) => onChange('address', e.target.value)}
                   placeholder="أدخل عنوان أو موقع العميل (مثال: القاهرة - التجمع الخامس)"
-                  className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 focus:border-[#0F172A] focus:bg-white rounded-xl outline-none font-bold text-xs text-[#0F172A]"
+                  className="w-full py-2.5 pr-3 pl-8 bg-slate-50 border-2 border-slate-200 focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/35 focus:bg-white rounded-xl outline-none font-bold text-xs text-[#171717]"
                 />
                 <MapPin size={14} className="absolute left-2.5 top-3 text-slate-400 pointer-events-none" />
               </div>
@@ -253,8 +255,8 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                   disabled={!customer.name?.trim() || isSaving}
                   className={`w-full py-2.5 px-3 rounded-xl font-black text-xs transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     saveSuccess
-                      ? 'bg-teal-600 text-white'
-                      : 'bg-emerald-700 hover:bg-emerald-800 disabled:bg-slate-200 disabled:text-slate-400 text-white shadow-sm'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-[#171717] hover:bg-black disabled:bg-slate-200 disabled:text-slate-400 disabled:border-transparent text-[#D6AD55] border border-[#D6AD55]/45 shadow-sm'
                   }`}
                 >
                   {saveSuccess ? (

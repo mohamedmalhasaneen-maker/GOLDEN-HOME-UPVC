@@ -58,7 +58,7 @@ export default function PasswordModal({
       >
         <div className="flex justify-between items-center pb-4 mb-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
-            <Lock className="text-[#FACC15] shrink-0" size={18} />
+            <Lock className="text-[#D6AD55] shrink-0" size={18} />
             <span className="font-black text-slate-800 text-sm">قسم محمي بكلمة مرور</span>
           </div>
           <button
@@ -71,8 +71,8 @@ export default function PasswordModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="text-center py-2">
-            <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center mb-3">
-              <KeyRound size={22} className="text-[#0F172A]" />
+            <div className="mx-auto w-12 h-12 rounded-full glass-icon-light flex items-center justify-center mb-3">
+              <KeyRound size={22} className="text-[#B88A35]" />
             </div>
             <p className="text-slate-600 font-extrabold text-xs">يرجى إدخال رمز المرور الخاص بك للمتابعة</p>
           </div>
@@ -87,7 +87,7 @@ export default function PasswordModal({
                 setError(false);
               }}
               autoFocus
-              className="w-full p-3 text-center tracking-widest text-lg bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] outline-none transition-all font-mono font-black"
+              className="w-full p-3 text-center tracking-widest text-lg bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] outline-none transition-all font-mono font-black"
             />
           </div>
 
@@ -116,7 +116,7 @@ export default function PasswordModal({
           <button
             type="submit"
             disabled={success}
-            className="w-full py-3 bg-[#0F172A] hover:bg-black text-white rounded-xl font-black text-xs transition duration-200 active:scale-95 cursor-pointer shadow-md"
+            className="w-full py-3 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/45 rounded-xl font-black text-xs transition duration-200 active:scale-95 cursor-pointer shadow-md"
           >
             تأكيد الدخول
           </button>

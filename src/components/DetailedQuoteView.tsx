@@ -2381,20 +2381,22 @@ export default function DetailedQuoteView({
     >
       {/* 1. Compact Executive Header & Control Bar (Screen Only) */}
       <div
-        className="quote-preview-header bg-[#0F172A] text-white border-b-2 border-[#FACC15] px-3 py-2.5 sm:px-5 sm:py-3.5 w-full max-w-full box-border print:hidden"
+        className="quote-preview-header bg-[#171717] text-white border-b-2 border-[#D6AD55] px-3 py-2.5 sm:px-5 sm:py-3.5 w-full max-w-full box-border print:hidden"
       >
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 w-full max-w-full">
           {/* Right Zone: Clear Title + Quote No & Customer Name */}
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="min-w-0 flex-1 text-right">
               <div className="flex items-center gap-2 min-w-0">
-                <FileText size={17} className="text-[#FACC15] shrink-0 hidden sm:inline" />
+                <span className="glass-icon-dark p-1.5 rounded-lg text-[#D6AD55] shrink-0 hidden sm:inline-flex items-center justify-center">
+                  <FileText size={16} />
+                </span>
                 <h2 className="text-sm sm:text-lg font-black text-white leading-tight truncate">
                   معاينة عرض السعر
                 </h2>
               </div>
               <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-300 mt-0.5 min-w-0 tabular-nums">
-                <span className="font-mono text-[#FACC15] font-bold shrink-0">{quoteNumber}</span>
+                <span className="font-mono text-[#D6AD55] font-bold shrink-0">{quoteNumber}</span>
                 {customer.name?.trim() && (
                   <>
                     <span aria-hidden="true" className="text-slate-500 shrink-0">·</span>
@@ -2417,12 +2419,12 @@ export default function DetailedQuoteView({
               type="button"
               onClick={handleDownloadPdf}
               disabled={isExporting}
-              className="w-full sm:w-auto min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 rounded-xl bg-[#FACC15] hover:bg-yellow-400 text-[#0F172A] text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-colors duration-150 cursor-pointer whitespace-nowrap active:scale-95 disabled:opacity-60"
+              className="w-full sm:w-auto min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 rounded-xl bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-colors duration-150 cursor-pointer whitespace-nowrap active:scale-95 disabled:opacity-60"
               title="تنزيل ملف PDF"
             >
               {isExporting ? (
                 <>
-                  <span className="w-3.5 h-3.5 border-2 border-[#0F172A] border-t-transparent rounded-full animate-spin shrink-0" />
+                  <span className="w-3.5 h-3.5 border-2 border-[#171717] border-t-transparent rounded-full animate-spin shrink-0" />
                   <span>جاري...</span>
                 </>
               ) : (
@@ -2499,14 +2501,14 @@ export default function DetailedQuoteView({
       {/* 2. Multi-Page Switcher Bar (Rendered cleanly when quote spans multiple pages) */}
       {totalPages > 1 && (
         <div
-          className="bg-slate-900 text-slate-200 border-b border-slate-800 px-3 py-2 sm:px-5 flex items-center justify-between gap-2 w-full max-w-full box-border print:hidden"
+          className="bg-[#171717] text-slate-200 border-b border-white/10 px-3 py-2 sm:px-5 flex items-center justify-between gap-2 w-full max-w-full box-border print:hidden"
         >
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               disabled={currentPage === 0}
               onClick={() => setCurrentPage(prev => Math.max(0, prev - 1))}
-              className="min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 disabled:opacity-40 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
             >
               <ChevronRight size={15} />
               <span>السابق</span>
@@ -2516,7 +2518,7 @@ export default function DetailedQuoteView({
               type="button"
               disabled={currentPage >= totalPages - 1}
               onClick={() => setCurrentPage(prev => Math.min(totalPages - 1, prev + 1))}
-              className="min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[38px] px-2.5 sm:px-3 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 disabled:opacity-40 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
             >
               <span>التالي</span>
               <ChevronLeft size={15} />
@@ -2536,8 +2538,8 @@ export default function DetailedQuoteView({
                   onClick={() => setCurrentPage(idx)}
                   className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-bold tabular-nums transition-colors cursor-pointer ${
                     currentPage === idx
-                      ? 'bg-[#FACC15] text-[#0F172A]'
-                      : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                      ? 'bg-[#D6AD55] text-[#171717]'
+                      : 'bg-white/10 text-slate-300 hover:bg-white/15'
                   }`}
                 >
                   {idx + 1}

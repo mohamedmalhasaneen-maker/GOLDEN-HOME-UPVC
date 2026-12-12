@@ -5,16 +5,22 @@
       "description": "Saved customer quotation for GOLDEN HOME UPVC windows & doors",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Unique identifier for the quote" },
-        "name": { "type": "string", "description": "Name/label of the saved quote" },
+        "id": { "type": "string", "maxLength": 128, "description": "Unique identifier for the quote" },
+        "name": { "type": "string", "maxLength": 300, "description": "Name/label of the saved quote" },
         "customer": {
           "type": "object",
-          "description": "Customer info",
+          "description": "Customer info and discount/notes metadata",
           "properties": {
-            "name": { "type": "string" },
-            "phone": { "type": "string" },
-            "address": { "type": "string" },
-            "notes": { "type": "string" }
+            "name": { "type": "string", "maxLength": 200 },
+            "phone": { "type": "string", "maxLength": 64 },
+            "address": { "type": "string", "maxLength": 400 },
+            "date": { "type": "string", "maxLength": 64 },
+            "deliveryDate": { "type": "string", "maxLength": 64 },
+            "discountType": { "type": "string", "enum": ["percentage", "cash"] },
+            "discountValue": { "type": "number" },
+            "notes": { "type": "string", "maxLength": 2000 },
+            "notesAmount": { "type": "number" },
+            "additionalNotes": { "type": "array", "items": { "type": "object" } }
           }
         },
         "items": {
@@ -23,10 +29,11 @@
           "items": { "type": "object" }
         },
         "totalPrice": { "type": "number", "description": "Calculated total price in EGP" },
-        "discountPercentage": { "type": "number", "description": "Discount percentage applied" },
-        "date": { "type": "string", "description": "Formatted date string" },
-        "createdAt": { "type": "string", "description": "Creation timestamp" },
-        "updatedAt": { "type": "string", "description": "Update timestamp" }
+        "discountPercentage": { "type": "number", "description": "Optional legacy discount percentage" },
+        "date": { "type": "string", "maxLength": 64, "description": "Formatted date string" },
+        "createdAt": { "type": "string", "maxLength": 64, "description": "Creation timestamp" },
+        "updatedAt": { "type": "string", "maxLength": 64, "description": "Update timestamp" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time", "description": "Firestore server timestamp" }
       },
       "required": ["id", "name", "items", "totalPrice"]
     },
@@ -35,24 +42,25 @@
       "description": "Saved customer profile for quick access and reuse across quotes",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Unique customer ID" },
-        "name": { "type": "string", "description": "Customer full name" },
-        "phone": { "type": "string", "description": "Customer primary contact phone" },
-        "address": { "type": "string", "description": "Customer location or project site address" },
-        "notes": { "type": "string", "description": "General customer notes or preferences" },
-        "createdAt": { "type": "string", "description": "Registration date timestamp" },
-        "updatedAt": { "type": "string", "description": "Last update timestamp" }
+        "id": { "type": "string", "maxLength": 128, "description": "Unique customer ID" },
+        "name": { "type": "string", "maxLength": 200, "description": "Customer full name" },
+        "phone": { "type": "string", "maxLength": 64, "description": "Customer primary contact phone" },
+        "address": { "type": "string", "maxLength": 400, "description": "Customer location or project site address" },
+        "notes": { "type": "string", "maxLength": 2000, "description": "General customer notes or preferences" },
+        "createdAt": { "type": "string", "maxLength": 64, "description": "Registration date timestamp" },
+        "updatedAt": { "type": "string", "maxLength": 64, "description": "Last update timestamp" },
+        "serverUpdatedAt": { "type": "string", "format": "date-time", "description": "Firestore server timestamp" }
       },
-      "required": ["id", "name", "phone"]
+      "required": ["id", "name"]
     }
   },
   "firestore": {
     "/quotes/{quoteId}": {
-      "entity": "Quote",
+      "schema": "Quote",
       "description": "Stored quotations for the company"
     },
     "/customers/{customerId}": {
-      "entity": "Customer",
+      "schema": "Customer",
       "description": "Registered customer profiles directory"
     }
   }

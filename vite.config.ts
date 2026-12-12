@@ -35,8 +35,8 @@ export default defineConfig(() => {
           orientation: 'portrait-primary',
           dir: 'rtl',
           lang: 'ar',
-          theme_color: '#0F172A',
-          background_color: '#141414',
+          theme_color: '#171717',
+          background_color: '#171717',
           categories: ['business', 'productivity', 'utilities'],
           icons: [
             {
@@ -65,10 +65,11 @@ export default defineConfig(() => {
           skipWaiting: true,
           globPatterns: ['**/*.{js,css,html,ico,png,jpg,jpeg,svg,woff,woff2,json}'],
           navigateFallback: '/index.html',
+          navigateFallbackAllowlist: [/^\/$/, /^\/index\.html$/],
           navigateFallbackDenylist: [/^\/api\//, /^\/offline\.html$/],
           runtimeCaching: [
             {
-              urlPattern: /^\/api\/.*/i,
+              urlPattern: /^https?:\/\/[^/]+\/api\/.*/i,
               handler: 'NetworkOnly',
             },
             {
@@ -76,6 +77,9 @@ export default defineConfig(() => {
               handler: 'StaleWhileRevalidate',
               options: {
                 cacheName: 'goldenhome-google-fonts-styles',
+                matchOptions: {
+                  ignoreVary: true,
+                },
                 expiration: {
                   maxEntries: 10,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -90,6 +94,9 @@ export default defineConfig(() => {
               handler: 'CacheFirst',
               options: {
                 cacheName: 'goldenhome-google-fonts-webfonts',
+                matchOptions: {
+                  ignoreVary: true,
+                },
                 expiration: {
                   maxEntries: 30,
                   maxAgeSeconds: 60 * 60 * 24 * 365,
@@ -100,12 +107,15 @@ export default defineConfig(() => {
               },
             },
             {
-              urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp)$/i,
+              urlPattern: /\.(?:png|jpg|jpeg|svg|gif|webp|ico)$/i,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'goldenhome-images-cache',
+                matchOptions: {
+                  ignoreVary: true,
+                },
                 expiration: {
-                  maxEntries: 60,
+                  maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {
@@ -118,8 +128,29 @@ export default defineConfig(() => {
               handler: 'CacheFirst',
               options: {
                 cacheName: 'goldenhome-qr-cache',
+                matchOptions: {
+                  ignoreVary: true,
+                },
                 expiration: {
                   maxEntries: 12,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              urlPattern: /^https?:\/\/(?!.*(?:googleapis\.com|gstatic\.com|qrserver\.com|google\.com))[^/]+\/(?!api\/|dev-sw\.js|sw\.js|workbox-)(?:src\/|node_modules\/|assets\/|@|manifest\.json|offline\.html|index\.html|.*\.(?:js|mjs|css|ts|tsx|json|woff2?)(?:\?.*)?$)/i,
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'goldenhome-app-runtime',
+                networkTimeoutSeconds: 3,
+                matchOptions: {
+                  ignoreVary: true,
+                },
+                expiration: {
+                  maxEntries: 500,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {

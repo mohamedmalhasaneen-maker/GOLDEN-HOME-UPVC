@@ -134,18 +134,20 @@ export default function AiMekawyChat({
           whileHover={{ scale: 1.08, y: -2 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => setIsOpen(true)}
-          className="relative bg-gradient-to-r from-emerald-600 via-teal-600 to-[#0F172A] text-white p-4 sm:p-5 rounded-full shadow-[0_4px_24px_rgba(16,185,129,0.3)] hover:shadow-[0_8px_32px_rgba(16,185,129,0.45)] cursor-pointer flex items-center justify-center gap-2 border-2 border-white/20 transition-all group overflow-hidden"
+          className="relative bg-[#171717] hover:bg-black text-[#F1DDAA] p-4 sm:p-5 rounded-full shadow-lg hover:shadow-xl cursor-pointer flex items-center justify-center gap-2 border-2 border-[#D6AD55]/70 transition-all group overflow-hidden"
           style={{ direction: 'rtl' }}
         >
           {/* Subtle moving glow light */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FACC15]/20 via-transparent to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#D6AD55]/20 via-transparent to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
           
-          <Sparkles className="w-5 h-5 text-[#FACC15] animate-pulse" />
+          <span className="glass-icon-dark p-1 rounded-full text-[#D6AD55] inline-flex items-center justify-center">
+            <Sparkles className="w-4 h-4 animate-pulse" />
+          </span>
           <span className="text-xs sm:text-sm font-black hidden sm:inline ml-1">مساعد GOLDEN HOME لخدمتك</span>
           
           <div className="absolute -top-1 -right-1 flex h-3 w-3">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-3 w-3 bg-[#FACC15]"></span>
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#D6AD55] opacity-75"></span>
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-[#D6AD55]"></span>
           </div>
         </motion.button>
       </div>
@@ -153,20 +155,20 @@ export default function AiMekawyChat({
       {/* Chat Window Panel */}
       <AnimatePresence>
         {isOpen && (
-          <div className="fixed inset-0 sm:inset-auto sm:bottom-28 sm:left-6 sm:w-96 h-[100dvh] sm:h-[550px] bg-white sm:rounded-3xl shadow-2xl border border-slate-100 z-50 flex flex-col overflow-hidden text-right print:hidden" dir="rtl">
+          <div className="fixed inset-0 sm:inset-auto sm:bottom-28 sm:left-6 sm:w-96 h-[100dvh] sm:h-[550px] bg-white sm:rounded-3xl shadow-2xl border border-[#D6AD55]/40 z-50 flex flex-col overflow-hidden text-right print:hidden" dir="rtl">
             {/* Header decoration */}
-            <div className="h-1.5 bg-gradient-to-r from-emerald-500 via-amber-400 to-indigo-600" />
+            <div className="h-1.5 bg-gradient-to-r from-[#B88A35] via-[#D6AD55] to-[#F1DDAA]" />
             
             {/* Header */}
-            <div className="bg-[#0F172A] text-white p-4 flex items-center justify-between">
+            <div className="bg-[#171717] text-white p-4 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <div className="relative p-2 bg-emerald-600/20 rounded-xl border border-emerald-550/30">
-                  <Sparkles size={18} className="text-[#FACC15]" />
-                  <span className={`absolute bottom-0 right-0 h-2 w-2 rounded-full ring-2 ring-[#0F172A] ${isOnline ? 'bg-emerald-500' : 'bg-amber-400'}`} />
+                <div className="relative p-2 glass-icon-dark rounded-xl border-[#D6AD55]/40">
+                  <Sparkles size={18} className="text-[#D6AD55]" />
+                  <span className={`absolute bottom-0 right-0 h-2 w-2 rounded-full ring-2 ring-[#171717] ${isOnline ? 'bg-emerald-500' : 'bg-[#D6AD55]'}`} />
                 </div>
                 <div>
                   <h4 className="font-black text-sm tracking-tight text-white">مساعد GOLDEN HOME الذكي</h4>
-                  <p className={`text-[10px] font-bold ${isOnline ? 'text-emerald-400' : 'text-amber-300'}`}>
+                  <p className={`text-[10px] font-bold ${isOnline ? 'text-emerald-400' : 'text-[#F1DDAA]'}`}>
                     {isOnline ? 'مستشارك الذكي وجاهز للرد فوراً' : 'الوضع المحلي (بدون إنترنت) — الأسعار والمعرفة السريعة'}
                   </p>
                 </div>
@@ -180,8 +182,8 @@ export default function AiMekawyChat({
             </div>
 
             {!isOnline && (
-              <div className="bg-amber-50 border-b border-amber-200 px-3.5 py-2 text-[11px] font-bold text-amber-900 flex items-center gap-2">
-                <WifiOff size={13} className="text-amber-700 shrink-0" />
+              <div className="bg-[#F1DDAA]/30 border-b border-[#D6AD55]/40 px-3.5 py-2 text-[11px] font-bold text-[#171717] flex items-center gap-2">
+                <WifiOff size={13} className="text-[#B88A35] shrink-0" />
                 <span>أنت بدون إنترنت: أرد عليك الآن من قاعدة البيانات المحلية. الذكاء الاصطناعي المتقدم يتطلب اتصالاً بالإنترنت.</span>
               </div>
             )}
@@ -196,15 +198,15 @@ export default function AiMekawyChat({
                   <div className={`max-w-[85%] rounded-2xl p-3.5 text-xs font-bold leading-relaxed shadow-sm ${
                     msg.role === 'user' 
                       ? 'bg-slate-200 text-slate-800 rounded-tr-none' 
-                      : 'bg-[#0F172A] text-white rounded-tl-none'
+                      : 'bg-[#171717] text-white border border-[#D6AD55]/30 rounded-tl-none'
                   }`}>
                     {/* Preserve line-breaks and basic bold formatting from backend reply */}
                     <div className="whitespace-pre-wrap">
                       {msg.content.split('**').map((part, index) => 
-                        index % 2 === 1 ? <strong key={index} className="text-[#FACC15]">{part}</strong> : part
+                        index % 2 === 1 ? <strong key={index} className="text-[#D6AD55]">{part}</strong> : part
                       ).map((part, idx) => 
                         typeof part === 'string' 
-                          ? part.split('*').map((item, idy) => idy % 2 === 1 ? <strong key={idy} className="text-[#FACC15]">{item}</strong> : item)
+                          ? part.split('*').map((item, idy) => idy % 2 === 1 ? <strong key={idy} className="text-[#D6AD55]">{item}</strong> : item)
                           : part
                       )}
                     </div>
@@ -219,11 +221,11 @@ export default function AiMekawyChat({
               
               {isLoading && (
                 <div className="flex justify-end">
-                  <div className="bg-[#0F172A] text-white rounded-2xl p-4 text-xs font-bold rounded-tl-none flex items-center gap-2">
+                  <div className="bg-[#171717] text-white border border-[#D6AD55]/30 rounded-2xl p-4 text-xs font-bold rounded-tl-none flex items-center gap-2">
                     <div className="flex gap-1">
-                      <span className="w-1.5 h-1.5 bg-[#FACC15] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                      <span className="w-1.5 h-1.5 bg-[#FACC15] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                      <span className="w-1.5 h-1.5 bg-[#FACC15] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                      <span className="w-1.5 h-1.5 bg-[#D6AD55] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <span className="w-1.5 h-1.5 bg-[#D6AD55] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <span className="w-1.5 h-1.5 bg-[#D6AD55] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
                     <span>يكتب الذكاء الاصطناعي...</span>
                   </div>
@@ -242,7 +244,7 @@ export default function AiMekawyChat({
                       key={idx}
                       onClick={() => handleSend(prompt)}
                       disabled={isLoading}
-                      className="text-[10px] font-bold text-[#0F172A] bg-slate-50 hover:bg-[#FACC15] hover:text-[#0F172A] border border-slate-200 px-2.5 py-1.5 rounded-xl cursor-pointer text-right transition-colors disabled:opacity-50"
+                      className="text-[10px] font-bold text-[#171717] bg-slate-50 hover:bg-[#F1DDAA]/35 hover:border-[#D6AD55]/60 border border-slate-200 px-2.5 py-1.5 rounded-xl cursor-pointer text-right transition-colors disabled:opacity-50"
                     >
                       {prompt}
                     </button>
@@ -264,13 +266,13 @@ export default function AiMekawyChat({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="أرسل استفسارك لـ GOLDEN HOME..."
-                className="flex-1 bg-white text-xs font-bold border border-slate-200 focus:outline-none focus:border-emerald-500 rounded-xl px-3.5 py-3 text-right text-slate-800"
+                className="flex-1 bg-white text-xs font-bold border border-slate-200 focus:outline-none focus:border-[#D6AD55] focus:ring-2 focus:ring-[#D6AD55]/30 rounded-xl px-3.5 py-3 text-right text-slate-800"
                 disabled={isLoading}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading}
-                className="p-3 bg-[#0F172A] hover:bg-emerald-600 text-white rounded-xl transition-all cursor-pointer disabled:opacity-40 disabled:hover:bg-[#0F172A]"
+                className="p-3 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/50 rounded-xl transition-all cursor-pointer disabled:opacity-40 disabled:hover:bg-[#171717]"
               >
                 <Send size={15} className="rotate-180" />
               </button>

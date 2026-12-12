@@ -154,10 +154,10 @@ export const MobileView: React.FC<MobileViewProps> = ({
           {/* Items Header */}
           <div className="flex items-center justify-between pt-1">
             <div className="flex items-center gap-2">
-              <span className="bg-[#0F172A] text-[#FACC15] text-xs font-black px-2.5 py-1 rounded-xl shadow-sm">
+              <span className="bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 text-xs font-black px-2.5 py-1 rounded-xl shadow-sm">
                 {calculations.itemsCalculated.length} بنود
               </span>
-              <span className="font-black text-sm text-[#0F172A]">بنود الشباك والأبواب</span>
+              <span className="font-black text-sm text-[#171717]">بنود الشباك والأبواب</span>
             </div>
           </div>
 

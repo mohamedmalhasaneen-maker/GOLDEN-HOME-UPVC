@@ -1,16 +1,18 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-import { 
-  getFirestore, 
+import {
+  getFirestore,
   initializeFirestore,
-  collection, 
-  doc, 
-  setDoc, 
-  getDocs, 
-  deleteDoc, 
-  query, 
-  orderBy, 
+  collection,
+  doc,
+  setDoc,
+  getDocs,
+  getDocFromServer,
+  deleteDoc,
+  query,
+  orderBy,
+  limit,
   onSnapshot,
-  serverTimestamp 
+  serverTimestamp,
 } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 import { SavedQuote, CustomerInfo, SavedCustomer } from './types';
@@ -18,30 +20,106 @@ import { SavedQuote, CustomerInfo, SavedCustomer } from './types';
 // Initialize Firebase App safely
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 
-const dbId = firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
-  ? firebaseConfig.firestoreDatabaseId 
-  : undefined;
+const dbId =
+  firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
+    ? firebaseConfig.firestoreDatabaseId
+    : undefined;
 
 // Initialize Firestore with long-polling to prevent 10s connection timeout in browser/iframe
 let firestoreDb;
 try {
-  firestoreDb = initializeFirestore(app, {
-    experimentalForceLongPolling: true,
-  }, dbId);
-} catch (e) {
+  firestoreDb = initializeFirestore(
+    app,
+    {
+      experimentalForceLongPolling: true,
+    },
+    dbId
+  );
+} catch {
   firestoreDb = getFirestore(app, dbId);
 }
 export const db = firestoreDb;
 
 const QUOTES_COLLECTION = 'quotes';
 const CUSTOMERS_COLLECTION = 'customers';
+const MAX_CLOUD_DOCS = 200;
+
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+function isPermissionDeniedError(error: unknown): boolean {
+  const code = (error as { code?: string })?.code;
+  const msg = error instanceof Error ? error.message : String(error);
+  return (
+    code === 'permission-denied' ||
+    msg.includes('Missing or insufficient permissions') ||
+    msg.includes('PERMISSION_DENIED')
+  );
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null
+): never {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: null,
+      email: null,
+      emailVerified: null,
+      isAnonymous: null,
+      tenantId: null,
+      providerInfo: [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function testConnection() {
+  if (typeof window === 'undefined' || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.warn('[Firestore] Client is offline — using local IndexedDB cache.');
+    }
+  }
+}
+void testConnection();
 
 /**
  * Normalizes any phone number format (converts Arabic numerals, removes symbols, normalizes Egyptian country code)
  */
 export function normalizePhoneNumber(phone?: string | null): string {
   if (!phone) return '';
-  const arabicDigits = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+  const arabicDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
   let cleaned = phone.toString().trim();
   for (let i = 0; i < 10; i++) {
     cleaned = cleaned.replaceAll(arabicDigits[i], i.toString());
@@ -52,7 +130,10 @@ export function normalizePhoneNumber(phone?: string | null): string {
   } else if (digits.startsWith('20') && digits.length === 12) {
     digits = digits.slice(2);
   }
-  if (digits.length === 10 && (digits.startsWith('10') || digits.startsWith('11') || digits.startsWith('12') || digits.startsWith('15'))) {
+  if (
+    digits.length === 10 &&
+    (digits.startsWith('10') || digits.startsWith('11') || digits.startsWith('12') || digits.startsWith('15'))
+  ) {
     digits = '0' + digits;
   }
   return digits;
@@ -71,14 +152,18 @@ const defaultCustomer: CustomerInfo = {
  * Automatically persists the customer's name, phone, and address into the customers directory as well.
  */
 export async function saveQuoteToCloud(quote: SavedQuote): Promise<void> {
+  const path = `${QUOTES_COLLECTION}/${quote.id}`;
   try {
     const docRef = doc(db, QUOTES_COLLECTION, quote.id);
-    await setDoc(docRef, {
-      ...quote,
-      updatedAt: new Date().toISOString(),
-      serverUpdatedAt: serverTimestamp(),
-    }, { merge: true });
-    console.log(`[Firestore] Saved quote ${quote.id} to cloud successfully`);
+    await setDoc(
+      docRef,
+      {
+        ...quote,
+        updatedAt: new Date().toISOString(),
+        serverUpdatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
 
     // Automatically index customer in the customers directory
     if (quote.customer && quote.customer.name && quote.customer.name.trim()) {
@@ -88,26 +173,28 @@ export async function saveQuoteToCloud(quote: SavedQuote): Promise<void> {
           phone: quote.customer.phone?.trim() || '',
           address: quote.customer.address?.trim() || '',
         });
-        console.log(`[Firestore] Automatically indexed customer ${quote.customer.name} from quote ${quote.id}`);
       } catch (custErr) {
         console.warn('[Firestore] Automatic customer index warning:', custErr);
       }
     }
   } catch (error) {
-    console.error('[Firestore] Error saving quote to cloud:', error);
-    throw error;
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 
 /**
- * Fetch all saved quotations from Firestore Cloud
+ * Fetch saved quotations from Firestore Cloud
  */
 export async function fetchQuotesFromCloud(): Promise<SavedQuote[]> {
   try {
-    const quotesQuery = query(collection(db, QUOTES_COLLECTION), orderBy('serverUpdatedAt', 'desc'));
-    const snapshot = await getDocs(quotesQuery).catch(async () => {
-      // Fallback query if serverUpdatedAt index isn't ready
-      return await getDocs(collection(db, QUOTES_COLLECTION));
+    const quotesQuery = query(
+      collection(db, QUOTES_COLLECTION),
+      orderBy('serverUpdatedAt', 'desc'),
+      limit(MAX_CLOUD_DOCS)
+    );
+    const snapshot = await getDocs(quotesQuery).catch(async (err) => {
+      if (isPermissionDeniedError(err)) throw err;
+      return await getDocs(query(collection(db, QUOTES_COLLECTION), limit(MAX_CLOUD_DOCS)));
     });
 
     const quotes: SavedQuote[] = [];
@@ -131,7 +218,10 @@ export async function fetchQuotesFromCloud(): Promise<SavedQuote[]> {
 
     return quotes;
   } catch (error) {
-    console.error('[Firestore] Error fetching quotes from cloud:', error);
+    if (isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.LIST, QUOTES_COLLECTION);
+    }
+    console.warn('[Firestore] Quotes offline/network fallback:', error);
     return [];
   }
 }
@@ -140,13 +230,12 @@ export async function fetchQuotesFromCloud(): Promise<SavedQuote[]> {
  * Delete a quotation from Firestore Cloud
  */
 export async function deleteQuoteFromCloud(quoteId: string): Promise<void> {
+  const path = `${QUOTES_COLLECTION}/${quoteId}`;
   try {
     const docRef = doc(db, QUOTES_COLLECTION, quoteId);
     await deleteDoc(docRef);
-    console.log(`[Firestore] Deleted quote ${quoteId} from cloud`);
   } catch (error) {
-    console.error('[Firestore] Error deleting quote from cloud:', error);
-    throw error;
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 
@@ -155,30 +244,42 @@ export async function deleteQuoteFromCloud(quoteId: string): Promise<void> {
  */
 export function subscribeToQuotes(onUpdate: (quotes: SavedQuote[]) => void): () => void {
   try {
-    const q = collection(db, QUOTES_COLLECTION);
-    return onSnapshot(q, (snapshot) => {
-      const quotes: SavedQuote[] = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data() as Partial<SavedQuote>;
-        const customerData: CustomerInfo = {
-          ...defaultCustomer,
-          ...(data.customer || {}),
-          date: data.customer?.date || data.date || new Date().toLocaleDateString('ar-EG'),
-        };
+    const q = query(collection(db, QUOTES_COLLECTION), limit(MAX_CLOUD_DOCS));
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        const quotes: SavedQuote[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data() as Partial<SavedQuote>;
+          const customerData: CustomerInfo = {
+            ...defaultCustomer,
+            ...(data.customer || {}),
+            date: data.customer?.date || data.date || new Date().toLocaleDateString('ar-EG'),
+          };
 
-        quotes.push({
-          id: data.id || docSnap.id,
-          name: data.name || 'عرض سعر بدون اسم',
-          customer: customerData,
-          items: Array.isArray(data.items) ? data.items : [],
-          totalPrice: Number(data.totalPrice) || 0,
-          date: data.date || new Date().toLocaleDateString('ar-EG'),
+          quotes.push({
+            id: data.id || docSnap.id,
+            name: data.name || 'عرض سعر بدون اسم',
+            customer: customerData,
+            items: Array.isArray(data.items) ? data.items : [],
+            totalPrice: Number(data.totalPrice) || 0,
+            date: data.date || new Date().toLocaleDateString('ar-EG'),
+          });
         });
-      });
-      onUpdate(quotes);
-    }, (err) => {
-      console.warn('[Firestore] Realtime subscription issue:', err);
-    });
+        onUpdate(quotes);
+      },
+      (err) => {
+        if (isPermissionDeniedError(err)) {
+          try {
+            handleFirestoreError(err, OperationType.LIST, QUOTES_COLLECTION);
+          } catch {
+            // Structured error already logged cleanly
+          }
+          return;
+        }
+        console.warn('[Firestore] Realtime subscription issue:', err);
+      }
+    );
   } catch (error) {
     console.warn('[Firestore] Subscribe init failed:', error);
     return () => {};
@@ -188,41 +289,47 @@ export function subscribeToQuotes(onUpdate: (quotes: SavedQuote[]) => void): () 
 /**
  * Save or update a registered customer in Firestore Cloud
  */
-export async function saveCustomerToCloud(customer: Partial<SavedCustomer> & { name: string; phone?: string }): Promise<SavedCustomer> {
+export async function saveCustomerToCloud(
+  customer: Partial<SavedCustomer> & { name: string; phone?: string }
+): Promise<SavedCustomer> {
+  const trimmedName = customer.name.trim();
+  const rawPhone = (customer.phone || '').trim();
+  const cleanDigits = normalizePhoneNumber(rawPhone);
+
+  // Deterministic customerId: normalize clean phone digits (or stable name slug)
+  const customerId =
+    cleanDigits.length >= 7
+      ? `cust_${cleanDigits}`
+      : customer.id && !customer.id.startsWith('cust_name_')
+      ? customer.id
+      : `cust_name_${encodeURIComponent(trimmedName.toLowerCase().replace(/\s+/g, '_')).slice(0, 30)}`;
+  const nowIso = new Date().toISOString();
+
+  const customerRecord: SavedCustomer = {
+    id: customerId,
+    name: trimmedName,
+    phone: cleanDigits ? cleanDigits : rawPhone,
+    address: customer.address?.trim() || '',
+    notes: customer.notes?.trim() || '',
+    createdAt: customer.createdAt || nowIso,
+    updatedAt: nowIso,
+  };
+
+  const path = `${CUSTOMERS_COLLECTION}/${customerId}`;
   try {
-    const trimmedName = customer.name.trim();
-    const rawPhone = (customer.phone || '').trim();
-    const cleanDigits = normalizePhoneNumber(rawPhone);
-    
-    // Deterministic customerId: normalize clean phone digits (or stable name slug)
-    const customerId = cleanDigits.length >= 7 
-      ? `cust_${cleanDigits}` 
-      : (customer.id && !customer.id.startsWith('cust_name_')
-          ? customer.id
-          : `cust_name_${encodeURIComponent(trimmedName.toLowerCase().replace(/\s+/g, '_')).slice(0, 30)}`);
-    const nowIso = new Date().toISOString();
-
-    const customerRecord: SavedCustomer = {
-      id: customerId,
-      name: trimmedName,
-      phone: cleanDigits ? cleanDigits : rawPhone,
-      address: customer.address?.trim() || '',
-      notes: customer.notes?.trim() || '',
-      createdAt: customer.createdAt || nowIso,
-      updatedAt: nowIso,
-    };
-
     const docRef = doc(db, CUSTOMERS_COLLECTION, customerId);
-    await setDoc(docRef, {
-      ...customerRecord,
-      serverUpdatedAt: serverTimestamp(),
-    }, { merge: true });
+    await setDoc(
+      docRef,
+      {
+        ...customerRecord,
+        serverUpdatedAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
 
-    console.log(`[Firestore] Saved customer ${customerId} (${trimmedName}) to cloud`);
     return customerRecord;
   } catch (error) {
-    console.error('[Firestore] Error saving customer to cloud:', error);
-    throw error;
+    handleFirestoreError(error, OperationType.WRITE, path);
   }
 }
 
@@ -263,14 +370,18 @@ function deduplicateCustomers(list: SavedCustomer[]): SavedCustomer[] {
 }
 
 /**
- * Fetch all registered customers from Firestore Cloud
+ * Fetch registered customers from Firestore Cloud
  */
 export async function fetchCustomersFromCloud(): Promise<SavedCustomer[]> {
   try {
-    const customersQuery = query(collection(db, CUSTOMERS_COLLECTION), orderBy('serverUpdatedAt', 'desc'));
-    const snapshot = await getDocs(customersQuery).catch(async () => {
-      // Fallback query if serverUpdatedAt index is missing
-      return await getDocs(collection(db, CUSTOMERS_COLLECTION));
+    const customersQuery = query(
+      collection(db, CUSTOMERS_COLLECTION),
+      orderBy('serverUpdatedAt', 'desc'),
+      limit(MAX_CLOUD_DOCS)
+    );
+    const snapshot = await getDocs(customersQuery).catch(async (err) => {
+      if (isPermissionDeniedError(err)) throw err;
+      return await getDocs(query(collection(db, CUSTOMERS_COLLECTION), limit(MAX_CLOUD_DOCS)));
     });
 
     const customers: SavedCustomer[] = [];
@@ -291,7 +402,10 @@ export async function fetchCustomersFromCloud(): Promise<SavedCustomer[]> {
 
     return deduplicateCustomers(customers);
   } catch (error) {
-    console.error('[Firestore] Error fetching customers from cloud:', error);
+    if (isPermissionDeniedError(error)) {
+      handleFirestoreError(error, OperationType.LIST, CUSTOMERS_COLLECTION);
+    }
+    console.warn('[Firestore] Customers offline/network fallback:', error);
     return [];
   }
 }
@@ -300,13 +414,12 @@ export async function fetchCustomersFromCloud(): Promise<SavedCustomer[]> {
  * Delete a registered customer from Firestore Cloud
  */
 export async function deleteCustomerFromCloud(customerId: string): Promise<void> {
+  const path = `${CUSTOMERS_COLLECTION}/${customerId}`;
   try {
     const docRef = doc(db, CUSTOMERS_COLLECTION, customerId);
     await deleteDoc(docRef);
-    console.log(`[Firestore] Deleted customer ${customerId} from cloud`);
   } catch (error) {
-    console.error('[Firestore] Error deleting customer from cloud:', error);
-    throw error;
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
 
@@ -315,28 +428,40 @@ export async function deleteCustomerFromCloud(customerId: string): Promise<void>
  */
 export function subscribeToCustomers(onUpdate: (customers: SavedCustomer[]) => void): () => void {
   try {
-    const q = collection(db, CUSTOMERS_COLLECTION);
-    return onSnapshot(q, (snapshot) => {
-      const customers: SavedCustomer[] = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data() as Partial<SavedCustomer>;
-        if (data.name && (data.phone || data.id)) {
-          customers.push({
-            id: data.id || docSnap.id,
-            name: data.name || '',
-            phone: data.phone || '',
-            address: data.address || '',
-            notes: data.notes || '',
-            createdAt: data.createdAt || new Date().toISOString(),
-            updatedAt: data.updatedAt || new Date().toISOString(),
-          });
+    const q = query(collection(db, CUSTOMERS_COLLECTION), limit(MAX_CLOUD_DOCS));
+    return onSnapshot(
+      q,
+      (snapshot) => {
+        const customers: SavedCustomer[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data() as Partial<SavedCustomer>;
+          if (data.name && (data.phone || data.id)) {
+            customers.push({
+              id: data.id || docSnap.id,
+              name: data.name || '',
+              phone: data.phone || '',
+              address: data.address || '',
+              notes: data.notes || '',
+              createdAt: data.createdAt || new Date().toISOString(),
+              updatedAt: data.updatedAt || new Date().toISOString(),
+            });
+          }
+        });
+        const uniqueCustomers = deduplicateCustomers(customers);
+        onUpdate(uniqueCustomers);
+      },
+      (err) => {
+        if (isPermissionDeniedError(err)) {
+          try {
+            handleFirestoreError(err, OperationType.LIST, CUSTOMERS_COLLECTION);
+          } catch {
+            // Structured error already logged cleanly
+          }
+          return;
         }
-      });
-      const uniqueCustomers = deduplicateCustomers(customers);
-      onUpdate(uniqueCustomers);
-    }, (err) => {
-      console.warn('[Firestore] Customers realtime subscription issue:', err);
-    });
+        console.warn('[Firestore] Customers realtime subscription issue:', err);
+      }
+    );
   } catch (error) {
     console.warn('[Firestore] Customers subscribe init failed:', error);
     return () => {};

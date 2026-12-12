@@ -282,7 +282,7 @@ export const DynamicPreview: React.FC<DynamicPreviewProps> = ({ item }) => {
           )}
 
           {/* Sliding horizontal arrows in background */}
-          <g stroke="#0F172A" strokeWidth="1.5" fill="none" opacity="0.6">
+          <g stroke="#171717" strokeWidth="1.5" fill="none" opacity="0.6">
             <path d={`M ${paneX + (paneW / 4) - 6} ${paneY + (paneH / 2)} L ${paneX + (paneW / 4) + 6} ${paneY + (paneH / 2)}`} />
             <path d={`M ${paneX + (paneW / 4) + 2} ${paneY + (paneH / 2) - 3} L ${paneX + (paneW / 4) + 6} ${paneY + (paneH / 2)} L ${paneX + (paneW / 4) + 2} ${paneY + (paneH / 2) + 3}`} fill="none" />
             
@@ -489,7 +489,7 @@ export const DynamicPreview: React.FC<DynamicPreviewProps> = ({ item }) => {
         <button 
           type="button"
           onClick={() => setIsHidden(!isHidden)}
-          className="p-1 px-2.5 bg-white hover:bg-slate-100 rounded-xl border border-slate-200 shadow-sm text-slate-650 hover:text-[#0F172A] transition-all cursor-pointer flex items-center gap-1 text-[10px] font-black z-20"
+          className="p-1 px-2.5 bg-white hover:bg-[#F1DDAA]/25 rounded-xl border border-slate-200 hover:border-[#D6AD55]/50 shadow-sm text-slate-650 hover:text-[#171717] transition-all cursor-pointer flex items-center gap-1 text-[10px] font-black z-20"
           title={isHidden ? "عرض الرسم" : "تصغير وإخفاء الرسم"}
         >
           {isHidden ? (
@@ -584,14 +584,14 @@ export const DynamicPreview: React.FC<DynamicPreviewProps> = ({ item }) => {
                 y1={marginY + pSize} 
                 x2={marginX + pSize + (opening === 'جرار' ? frameWidth / 2 : 0)} 
                 y2={marginY + frameHeight - pSize} 
-                stroke="#0F172A" 
+                stroke="#171717" 
                 strokeWidth="2" 
               />
               <circle 
                 cx={marginX + pSize + (opening === 'جرار' ? frameWidth / 2 : 0)} 
                 cy={marginY + (frameHeight / 2)} 
                 r="1.5" 
-                fill="#FACC15" 
+                fill="#D6AD55" 
               />
             </g>
           )}
@@ -627,11 +627,11 @@ export const DynamicPreview: React.FC<DynamicPreviewProps> = ({ item }) => {
       }`}>
         <div className="flex flex-col">
           <span className="text-slate-400 font-bold">الفتح والنوع:</span>
-          <span className="font-extrabold text-[#0F172A]">{opening} - {isDoor ? 'باب' : isBalcony ? 'بلكونة' : 'شباك'}</span>
+          <span className="font-extrabold text-[#171717]">{opening} - {isDoor ? 'باب' : isBalcony ? 'بلكونة' : 'شباك'}</span>
         </div>
         <div className="flex flex-col text-left">
           <span className="text-slate-400 font-bold">الجزء الداخلي:</span>
-          <span className="font-extrabold text-[#0F172A]">
+          <span className="font-extrabold text-[#171717]">
             {innerType === 'panel' ? 'بنل UPVC' : innerType === 'panel_glass' ? 'بنل + زجاج' : 'زجاج كامل'}
           </span>
         </div>

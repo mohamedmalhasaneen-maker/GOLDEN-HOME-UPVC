@@ -1,11 +1,68 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /quotes/{quoteId} {
-      allow read, write: if true;
+    match /{document=**} {
+      allow read, write: if false;
     }
+
+    function isValidDocId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidQuote(data) {
+      return data.keys().hasAll(['id', 'name', 'items', 'totalPrice']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'customer', 'items', 'totalPrice',
+          'discountPercentage', 'date', 'createdAt', 'updatedAt', 'serverUpdatedAt'
+        ]) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 300 &&
+        data.items is list && data.items.size() <= 200 &&
+        data.totalPrice is number && data.totalPrice >= 0 &&
+        (!('customer' in data) || data.customer is map) &&
+        (!('discountPercentage' in data) || data.discountPercentage is number) &&
+        (!('date' in data) || (data.date is string && data.date.size() <= 64)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('serverUpdatedAt' in data) || data.serverUpdatedAt is timestamp);
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['id', 'name']) &&
+        data.keys().hasOnly([
+          'id', 'name', 'phone', 'address', 'notes',
+          'createdAt', 'updatedAt', 'serverUpdatedAt'
+        ]) &&
+        data.id is string && data.id.size() > 0 && data.id.size() <= 128 &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 64)) &&
+        (!('address' in data) || (data.address is string && data.address.size() <= 400)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000)) &&
+        (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64)) &&
+        (!('serverUpdatedAt' in data) || data.serverUpdatedAt is timestamp);
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /quotes/{quoteId} {
+      allow get: if isValidDocId(quoteId);
+      allow list: if true;
+      allow create, update: if isValidDocId(quoteId) && isValidQuote(incoming());
+      allow delete: if isValidDocId(quoteId);
+    }
+
     match /customers/{customerId} {
-      allow read, write: if true;
+      allow get: if isValidDocId(customerId);
+      allow list: if true;
+      allow create, update: if isValidDocId(customerId) && isValidCustomer(incoming());
+      allow delete: if isValidDocId(customerId);
     }
   }
 }

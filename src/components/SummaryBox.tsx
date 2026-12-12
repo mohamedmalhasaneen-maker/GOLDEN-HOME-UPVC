@@ -44,8 +44,10 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
       {/* القسم التفاعلي للخصومات والملاحظات */}
       <div className="flex-1 min-w-0 space-y-4 sm:space-y-6 text-right w-full">
         <div>
-          <h3 className="text-xs font-black uppercase tracking-widest text-[#0F172A] mb-1 font-display flex items-center gap-2">
-            <NotebookPen size={16} />
+          <h3 className="text-xs font-black uppercase tracking-widest text-[#171717] mb-1 font-display flex items-center gap-2">
+            <span className="glass-icon-light p-1.5 rounded-lg text-[#B88A35] inline-flex items-center justify-center">
+              <NotebookPen size={14} />
+            </span>
             خيارات التخفيض والملاحظات الإضافية
           </h3>
           <p className="text-slate-500 text-xs">
@@ -57,7 +59,7 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-150/80 shadow-sm">
           <div>
             <label className="block text-xs font-extrabold text-slate-600 mb-2 uppercase tracking-wider flex items-center gap-1.5">
-              <BadgePercent size={14} className="text-[#0F172A]" />
+              <BadgePercent size={14} className="text-[#B88A35]" />
               نوع خصم العميل
             </label>
             <div className="flex bg-slate-100 p-1 rounded-xl">
@@ -65,7 +67,7 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                 type="button"
                 onClick={() => onChange('discountType', 'cash')}
                 className={`flex-1 py-2 px-3 text-center rounded-lg font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  discountType === 'cash' ? 'bg-[#0F172A] text-white shadow-sm' : 'hover:bg-slate-200/60 text-slate-500'
+                  discountType === 'cash' ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 shadow-sm' : 'hover:bg-[#F1DDAA]/25 text-slate-500'
                 }`}
               >
                 <Coins size={13} />
@@ -75,7 +77,7 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                 type="button"
                 onClick={() => onChange('discountType', 'percentage')}
                 className={`flex-1 py-2 px-3 text-center rounded-lg font-black text-xs transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  discountType === 'percentage' ? 'bg-[#0F172A] text-white shadow-sm' : 'hover:bg-slate-200/60 text-slate-500'
+                  discountType === 'percentage' ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 shadow-sm' : 'hover:bg-[#F1DDAA]/25 text-slate-500'
                 }`}
               >
                 <Percent size={13} />
@@ -100,7 +102,7 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                   onChange('discountValue', isNaN(val) ? 0 : val);
                 }}
                 placeholder={discountType === 'percentage' ? "0%" : "0 ج.م"}
-                className="w-full p-2.5 min-h-[44px] bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold text-sm sm:text-base placeholder:text-slate-350 text-right pr-3 pl-12"
+                className="w-full p-2.5 min-h-[44px] bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold text-sm sm:text-base placeholder:text-slate-350 text-right pr-3 pl-12"
               />
               <div className="absolute left-3 top-3 text-slate-400 font-extrabold text-sm pointer-events-none">
                 {discountType === 'percentage' ? '%' : 'ج.م'}
@@ -121,12 +123,12 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                 value={notes}
                 onChange={(e) => onChange('notes', e.target.value)}
                 placeholder="مثال: الأسعار شاملة التوريد والتركيب والضمان لمدة 10 سنوات على القطاعات، أو أي ملاحظات فنية أخرى..."
-                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-300 text-right text-sm"
+                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-300 text-right text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-extrabold text-[#0F172A] mb-2 uppercase tracking-wider flex items-center gap-1 bg-yellow-50 text-yellow-800 px-2 py-0.5 rounded-lg border border-yellow-250 inline-block">
+              <label className="block text-xs font-extrabold text-[#171717] mb-2 uppercase tracking-wider flex items-center gap-1 bg-[#F1DDAA]/35 text-[#171717] px-2 py-0.5 rounded-lg border border-[#D6AD55]/50 inline-block">
                 💰 مبلغ مضاف للملاحظة
               </label>
               <div className="relative">
@@ -138,9 +140,9 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                     onChange('notesAmount', isNaN(val) ? 0 : val);
                   }}
                   placeholder="0 ج.م"
-                  className="w-full p-2.5 bg-yellow-50/20 border-2 border-yellow-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold placeholder:text-yellow-600/40 text-right pr-3 pl-12 text-[#0F172A]"
+                  className="w-full p-2.5 bg-[#F1DDAA]/15 border-2 border-[#D6AD55]/55 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold placeholder:text-[#B88A35]/45 text-right pr-3 pl-12 text-[#171717]"
                 />
-                <div className="absolute left-3 top-2.5 text-[#0F172A] font-extrabold text-xs pointer-events-none">
+                <div className="absolute left-3 top-2.5 text-[#171717] font-extrabold text-xs pointer-events-none">
                   ج.م
                 </div>
               </div>
@@ -183,12 +185,12 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                     onChange('additionalNotes', updated);
                   }}
                   placeholder="اكتب تفاصيل الملاحظة الإضافية هنا..."
-                  className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-350 text-right text-sm"
+                  className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-350 text-right text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-extrabold text-[#0F172A] mb-2 uppercase tracking-wider flex items-center gap-1 bg-[#0F172A]/5 text-[#0F172A] px-2 py-0.5 rounded-lg border border-[#0F172A]/10 inline-block">
+                <label className="block text-xs font-extrabold text-[#171717] mb-2 uppercase tracking-wider flex items-center gap-1 bg-[#F1DDAA]/25 text-[#171717] px-2 py-0.5 rounded-lg border border-[#D6AD55]/40 inline-block">
                   💰 مبلغ مضاف للملاحظة
                 </label>
                 <div className="relative">
@@ -201,9 +203,9 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                       onChange('additionalNotes', updated);
                     }}
                     placeholder="0 ج.م"
-                    className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-350 text-right pr-3 pl-12 text-[#0F172A]"
+                    className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all font-bold placeholder:text-slate-350 text-right pr-3 pl-12 text-[#171717]"
                   />
-                  <div className="absolute left-3 top-2.5 text-[#0F172A] font-extrabold text-xs pointer-events-none">
+                  <div className="absolute left-3 top-2.5 text-[#171717] font-extrabold text-xs pointer-events-none">
                     ج.م
                   </div>
                 </div>
@@ -226,9 +228,11 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
                 };
                 onChange('additionalNotes', [...additionalNotes, newNote]);
               }}
-              className="px-5 py-2.5 bg-[#0F172A] hover:bg-black text-white rounded-xl text-xs font-black flex items-center gap-2 shadow-sm hover:shadow transition-all duration-200 active:scale-95 cursor-pointer"
+              className="px-5 py-2.5 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/45 rounded-xl text-xs font-black flex items-center gap-2 shadow-sm hover:shadow transition-all duration-200 active:scale-95 cursor-pointer"
             >
-              <Plus size={14} className="text-[#FACC15]" />
+              <span className="glass-icon-dark p-1 rounded-md text-[#F1DDAA] inline-flex items-center justify-center">
+                <Plus size={12} />
+              </span>
               <span>إضافة ملاحظة وتكلفة مالية أخرى</span>
             </button>
           </div>
@@ -239,10 +243,10 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
       <div className="w-full lg:w-[350px] flex-none flex flex-col gap-6">
         <div>
           <h3 className="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 font-display">ملخص التكلفة الكلية</h3>
-          <div className="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-[#0F172A] space-y-3.5">
+          <div className="bg-white p-6 rounded-2xl shadow-xl border-t-4 border-[#D6AD55] space-y-3.5">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
               <span className="text-slate-500 font-bold text-sm">إجمالي الأمتار</span>
-              <span className="text-sm font-black text-[#0F172A] font-mono" dir="ltr">{calculations.totalArea.toFixed(2)} م²</span>
+              <span className="text-sm font-black text-[#171717] font-mono" dir="ltr">{calculations.totalArea.toFixed(2)} م²</span>
             </div>
             
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
@@ -262,7 +266,7 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
             {totalNotesAmount !== 0 && (
               <div className={`flex justify-between items-center pb-3 border-b border-slate-150 font-bold text-xs p-2 rounded-lg ${
                 totalNotesAmount > 0 
-                  ? 'bg-amber-50/70 text-amber-800 border border-amber-100'
+                  ? 'bg-[#F1DDAA]/25 text-[#171717] border border-[#D6AD55]/45'
                   : 'bg-emerald-50/40 text-emerald-800 border border-emerald-100'
               }`}>
                 <span>إجمالي مبالغ الملاحظات والتكلفة الإضافية</span>
@@ -274,7 +278,7 @@ export default function SummaryBox({ calculations, customer, onChange, formatCur
 
             <div className="text-center pt-2">
               <p className="text-xs font-bold text-slate-400 mb-1">المبلغ النهائي المطلوب</p>
-              <p className="text-3xl font-black text-[#0F172A] tracking-tighter sm:text-4xl">
+              <p className="text-3xl font-black text-[#171717] tracking-tighter sm:text-4xl">
                 {formatCurrency(finalPrice)}
               </p>
             </div>

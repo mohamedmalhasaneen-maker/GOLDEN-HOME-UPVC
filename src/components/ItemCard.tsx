@@ -19,6 +19,16 @@ interface Props {
 const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggleAddon, formatCurrency, profiles, addons }) => {
   const itemNumber = String(index + 1).padStart(2, '0');
   const [isAddonsOpen, setIsAddonsOpen] = useState(false);
+  const isCollapsed = Boolean(item.isCollapsed);
+  const profileName = profiles[item.profile]?.name || item.profile;
+  const itemTypeLabel =
+    item.itemType === 'door'
+      ? 'باب'
+      : item.itemType === 'balcony'
+      ? 'بلكونة'
+      : item.itemType === 'armored_door'
+      ? 'باب مصفح'
+      : 'شباك';
 
   const activeAddons = item.addons.filter(key => addons[key]);
 
@@ -113,34 +123,94 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
-      className="bg-white rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:border-[#FACC15] border-r-8 border-r-[#FACC15] transition-all duration-300 print:shadow-none print:border-b print:rounded-none print:mb-8"
+      className="bg-white rounded-3xl border-2 border-slate-200 overflow-hidden shadow-sm hover:border-[#D6AD55] border-r-8 border-r-[#D6AD55] transition-all duration-300 print:shadow-none print:border-b print:rounded-none print:mb-8"
     >
       <div className="bg-[#F8F9FA] px-6 py-4 border-b-2 border-slate-200 flex justify-between items-center print:bg-white print:border-slate-800">
         <div className="flex items-center gap-4 flex-1">
-          <div className="w-10 h-10 bg-slate-200/60 rounded-xl flex items-center justify-center font-black text-lg text-slate-500 print:hidden">
+          <div className="w-10 h-10 bg-[#171717] border border-[#D6AD55]/50 rounded-xl flex items-center justify-center font-black text-lg text-[#D6AD55] shadow-sm print:hidden">
             {itemNumber}
           </div>
           <input
             type="text"
             value={item.title}
             onChange={(e) => updateItem(item.id, 'title', e.target.value)}
-            className="bg-transparent font-display font-black text-lg sm:text-xl text-[#0F172A] focus:outline-none focus:border-b-2 focus:border-[#0F172A] w-3/4 sm:w-1/2 print:border-none print:w-auto"
+            className="bg-transparent font-display font-black text-lg sm:text-xl text-[#171717] focus:outline-none focus:border-b-2 focus:border-[#D6AD55] w-3/4 sm:w-1/2 print:border-none print:w-auto"
             placeholder="اسم البند (مثال: شباك المطبخ)"
           />
         </div>
-        <button 
-          onClick={() => removeItem(item.id)}
-          className="text-red-500 hover:text-red-700 p-2.5 rounded-full hover:bg-red-50 transition print:hidden cursor-pointer"
-          title="حذف البند"
-        >
-          <Trash2 size={20} />
-        </button>
+        <div className="flex items-center gap-2 shrink-0 print:hidden">
+          <button
+            type="button"
+            onClick={() => updateItem(item.id, 'isCollapsed', !isCollapsed)}
+            data-testid={`toggle-collapse-item-${item.id}`}
+            aria-expanded={!isCollapsed}
+            aria-label={isCollapsed ? 'توسيع البند' : 'تصغير البند'}
+            title={isCollapsed ? 'توسيع البند لعرض التفاصيل' : 'تصغير البند'}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border font-black text-xs transition-all cursor-pointer active:scale-95 ${
+              isCollapsed
+                ? 'bg-[#D6AD55] text-[#171717] border-[#B88A35] shadow-sm hover:bg-[#F1DDAA]'
+                : 'bg-[#171717] text-[#D6AD55] border-[#D6AD55]/50 hover:bg-black'
+            }`}
+          >
+            {isCollapsed ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
+            <span className="hidden sm:inline">{isCollapsed ? 'توسيع' : 'تصغير'}</span>
+          </button>
+
+          <button 
+            type="button"
+            onClick={() => removeItem(item.id)}
+            className="text-red-500 hover:text-red-700 p-2.5 rounded-full hover:bg-red-50 transition cursor-pointer"
+            title="حذف البند"
+          >
+            <Trash2 size={20} />
+          </button>
+        </div>
       </div>
 
+      {isCollapsed && (
+        <div
+          data-testid={`collapsed-summary-item-${item.id}`}
+          className="bg-white px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs print:hidden"
+        >
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 text-slate-600 font-bold">
+            <span className="bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 px-2.5 py-1 rounded-lg font-black">
+              {itemTypeLabel}
+            </span>
+            <span className="bg-slate-100 text-[#171717] px-2.5 py-1 rounded-lg font-extrabold">
+              {profileName}
+            </span>
+            {item.itemType !== 'armored_door' && (
+              <span className="bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-mono font-bold" dir="ltr">
+                {item.width} × {item.height} cm ({item.area.toFixed(2)} m²)
+              </span>
+            )}
+            <span className="bg-slate-50 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-extrabold">
+              الكمية: {item.quantity || 1}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-slate-500 font-bold">إجمالي البند:</span>
+            <span className="text-base font-black text-[#171717] bg-[#F1DDAA]/45 border border-[#D6AD55]/55 px-3 py-1 rounded-xl font-display">
+              {formatCurrency(item.itemTotal)}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <AnimatePresence initial={false}>
+        {!isCollapsed && (
+          <motion.div
+            key="expanded-body"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeInOut' }}
+            className="overflow-hidden print:!block print:!h-auto print:!opacity-100"
+          >
       <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-8">
         {/* المقاسات */}
         <div className="space-y-4">
-          <h3 className="font-black text-[#0F172A] border-b-2 border-slate-100 pb-2 text-sm uppercase tracking-wider">المقاسات والكمية</h3>
+          <h3 className="font-black text-[#171717] border-b-2 border-slate-100 pb-2 text-sm uppercase tracking-wider">المقاسات والكمية</h3>
           <div className="space-y-3">
             {/* Display side by side on mobile/tablet, vertically stacked on desktop */}
             <div className="grid grid-cols-3 lg:grid-cols-1 gap-3">
@@ -151,7 +221,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                   min="0"
                   value={item.width || ''}
                   onChange={(e) => updateItem(item.id, 'width', e.target.value ? Number(e.target.value) : 0)}
-                  className="w-full p-2 sm:p-2.5 text-xs sm:text-sm bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:border-none print:p-0 print:font-bold text-center font-bold"
+                  className="w-full p-2 sm:p-2.5 text-xs sm:text-sm bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:border-none print:p-0 print:font-bold text-center font-bold"
                 />
               </div>
               <div>
@@ -161,7 +231,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                   min="0"
                   value={item.height || ''}
                   onChange={(e) => updateItem(item.id, 'height', e.target.value ? Number(e.target.value) : 0)}
-                  className="w-full p-2 sm:p-2.5 text-xs sm:text-sm bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:border-none print:p-0 print:font-bold text-center font-bold"
+                  className="w-full p-2 sm:p-2.5 text-xs sm:text-sm bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:border-none print:p-0 print:font-bold text-center font-bold"
                 />
               </div>
               <div>
@@ -171,7 +241,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                   min="1"
                   value={item.quantity || 1}
                   onChange={(e) => updateItem(item.id, 'quantity', e.target.value ? Math.max(1, Number(e.target.value)) : 1)}
-                  className="w-full p-2 sm:p-2.5 text-xs sm:text-sm bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:border-none print:p-0 print:font-bold text-center font-bold text-[#0F172A]"
+                  className="w-full p-2 sm:p-2.5 text-xs sm:text-sm bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:border-none print:p-0 print:font-bold text-center font-bold text-[#171717]"
                 />
               </div>
             </div>
@@ -184,11 +254,11 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
               {item.quantity && item.quantity > 1 ? (
                 <div className="flex justify-between items-center border-t border-slate-200/50 pt-1.5 mt-1 text-xs sm:text-sm">
                   <span className="text-slate-550 text-slate-500 font-bold">إجمالي المساحة:</span>
-                  <span className="text-[#0F172A] font-black">{(item.area * item.quantity).toFixed(2)} م²</span>
+                  <span className="text-[#171717] font-black">{(item.area * item.quantity).toFixed(2)} م²</span>
                 </div>
               ) : null}
               {((item.width * item.height) / 10000) < 1.0 && (item.width > 0 && item.height > 0) && (
-                <div className="text-[10px] text-amber-600 font-extrabold text-right pt-0.5">
+                <div className="text-[10px] text-[#B88A35] font-extrabold text-right pt-0.5">
                   * تم تطبيق الحد الأدنى (1.0 م²)
                 </div>
               )}
@@ -198,7 +268,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
 
         {/* المواصفات الأساسية */}
         <div className="lg:col-span-2 space-y-4">
-          <h3 className="font-black text-[#0F172A] border-b-2 border-slate-100 pb-2 text-sm uppercase tracking-wider">المواصفات</h3>
+          <h3 className="font-black text-[#171717] border-b-2 border-slate-100 pb-2 text-sm uppercase tracking-wider">المواصفات</h3>
           <div className="grid grid-cols-2 gap-x-3 gap-y-3 sm:gap-x-6 sm:gap-y-4">
             <div>
               <label className="block text-xs font-extrabold text-[#64748B] mb-1.5 uppercase tracking-wider">نوع البند</label>
@@ -206,21 +276,21 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                 <button
                   type="button"
                   onClick={() => updateItem(item.id, 'itemType', 'window')}
-                  className={`flex-1 py-1.5 px-1.5 text-center rounded-lg font-black text-[10.5px] sm:text-xs transition-all cursor-pointer ${item.itemType === 'window' ? 'bg-[#0F172A] text-white shadow-sm' : 'hover:text-[#0F172A] text-slate-500 hover:bg-slate-50'}`}
+                  className={`flex-1 py-1.5 px-1.5 text-center rounded-lg font-black text-[10.5px] sm:text-xs transition-all cursor-pointer ${item.itemType === 'window' ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 shadow-sm' : 'hover:text-[#171717] text-slate-500 hover:bg-[#F1DDAA]/25'}`}
                 >
                   شباك
                 </button>
                 <button
                   type="button"
                   onClick={() => updateItem(item.id, 'itemType', 'balcony')}
-                  className={`flex-1 py-1.5 px-1.5 text-center rounded-lg font-black text-[10.5px] sm:text-xs transition-all cursor-pointer ${item.itemType === 'balcony' ? 'bg-[#0F172A] text-white shadow-sm' : 'hover:text-[#0F172A] text-slate-500 hover:bg-slate-50'}`}
+                  className={`flex-1 py-1.5 px-1.5 text-center rounded-lg font-black text-[10.5px] sm:text-xs transition-all cursor-pointer ${item.itemType === 'balcony' ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 shadow-sm' : 'hover:text-[#171717] text-slate-500 hover:bg-[#F1DDAA]/25'}`}
                 >
                   بلكونة
                 </button>
                 <button
                   type="button"
                   onClick={() => updateItem(item.id, 'itemType', 'door')}
-                  className={`flex-1 py-1.5 px-2 text-center rounded-lg font-black text-xs transition-all cursor-pointer ${item.itemType === 'door' ? 'bg-[#0F172A] text-white shadow-sm' : 'hover:text-[#0F172A] text-slate-500 hover:bg-slate-50'}`}
+                  className={`flex-1 py-1.5 px-2 text-center rounded-lg font-black text-xs transition-all cursor-pointer ${item.itemType === 'door' ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/40 shadow-sm' : 'hover:text-[#171717] text-slate-500 hover:bg-[#F1DDAA]/25'}`}
                 >
                   باب
                 </button>
@@ -235,7 +305,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
               <select
                 value={item.profile}
                 onChange={(e) => updateItem(item.id, 'profile', e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#0F172A] text-xs sm:text-sm"
+                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#171717] text-xs sm:text-sm"
               >
                 {(Object.entries(profiles) as [string, Profile][]).map(([key, profile]) => (
                   <option key={key} value={key}>{profile.name}</option>
@@ -248,7 +318,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
               <select
                 value={item.opening}
                 onChange={(e) => updateItem(item.id, 'opening', e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#0F172A] text-xs sm:text-sm"
+                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#171717] text-xs sm:text-sm"
               >
                 {OPENING_TYPES.map((type) => (
                   <option key={type} value={type}>{type}</option>
@@ -261,7 +331,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
               <select
                 value={item.innerType || 'glass'}
                 onChange={(e) => updateItem(item.id, 'innerType', e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#0F172A] text-xs sm:text-sm"
+                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#171717] text-xs sm:text-sm"
               >
                 <option value="glass">زجاج</option>
                 <option value="panel">بنل</option>
@@ -275,7 +345,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                 value={item.glassType}
                 disabled={item.innerType === 'panel'}
                 onChange={(e) => updateItem(item.id, 'glassType', e.target.value)}
-                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#0F172A] text-xs sm:text-sm disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-slate-100"
+                className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#171717] text-xs sm:text-sm disabled:opacity-60 disabled:cursor-not-allowed disabled:bg-slate-100"
               >
                 {item.innerType === 'panel' ? (
                   <option value="بدون زجاج (بنل فقط)">بدون زجاج (بنل فقط)</option>
@@ -293,7 +363,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                 <select
                   value={item.hingePanes || 'ضلفة'}
                   onChange={(e) => updateItem(item.id, 'hingePanes', e.target.value)}
-                  className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#FACC15] focus:border-[#0F172A] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#0F172A] text-xs sm:text-sm"
+                  className="w-full p-2.5 bg-slate-50 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D6AD55]/35 focus:border-[#D6AD55] focus:bg-white outline-none transition-all print:appearance-none print:border-none print:p-0 print:font-bold cursor-pointer font-bold text-[#171717] text-xs sm:text-sm"
                 >
                   <option value="ضلفة">ضلفة</option>
                   <option value="ضلفتين">ضلفتين</option>
@@ -305,14 +375,14 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
 
         {/* رسم المعاينة التفاعلي */}
         <div className="sm:col-span-2 lg:col-span-1 flex flex-col space-y-4">
-          <h3 className="font-black text-[#0F172A] border-b-2 border-slate-100 pb-2 text-sm uppercase tracking-wider">رسم المعاينة</h3>
+          <h3 className="font-black text-[#171717] border-b-2 border-slate-100 pb-2 text-sm uppercase tracking-wider">رسم المعاينة</h3>
           <DynamicPreview item={item} />
         </div>
 
         {/* الإضافات - Responsive & Mobile-friendly collapsible design */}
         <div className="space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-            <h3 className="font-black text-[#0F172A] text-sm uppercase tracking-wider">إضافات اختيارية</h3>
+            <h3 className="font-black text-[#171717] text-sm uppercase tracking-wider">إضافات اختيارية</h3>
             <span className="hidden lg:inline text-xs text-slate-400 font-extrabold">({activeAddons.length}) مختار</span>
           </div>
 
@@ -334,8 +404,8 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                   key={key} 
                   className={`p-2 rounded-xl transition-all duration-200 border-2 ${
                     item.addons.includes(key)
-                      ? 'bg-[#FDFBF7] border-[#FACC15]'
-                      : 'bg-white border-transparent'
+                      ? 'bg-[#F1DDAA]/25 border-[#D6AD55]'
+                      : 'bg-white border-transparent hover:border-[#D6AD55]/30'
                   }`}
                 >
                   <label 
@@ -351,7 +421,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                         checked={item.addons.includes(key)}
                         disabled={isDisabled}
                         onChange={() => !isDisabled && toggleAddon(item.id, key)}
-                        className={`w-4.5 h-4.5 mt-0.5 text-[#0F172A] rounded border-slate-300 focus:ring-[#FACC15] ${
+                        className={`w-4.5 h-4.5 mt-0.5 accent-[#171717] text-[#171717] rounded border-slate-300 focus:ring-[#D6AD55] ${
                           isDisabled ? 'cursor-not-allowed text-slate-300' : 'cursor-pointer'
                         }`}
                       />
@@ -359,7 +429,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                         <span className={`text-sm font-black transition-colors duration-200 ${
                           isDisabled 
                             ? 'text-slate-400 line-through' 
-                            : 'text-slate-800 group-hover:text-[#0F172A]'
+                            : 'text-slate-800 group-hover:text-[#171717]'
                         }`}>
                           {addon.name}
                         </span>
@@ -372,13 +442,13 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                     </div>
                     
                     <div className="text-left shrink-0">
-                      <span className="text-[10.5px] font-extrabold font-mono bg-slate-100 text-[#0F172A] px-2 py-0.5 rounded-lg border border-slate-200/60 inline-block">
+                      <span className="text-[10.5px] font-extrabold font-mono bg-slate-100 text-[#171717] px-2 py-0.5 rounded-lg border border-slate-200/60 inline-block">
                         {formatAddonPrice(addon)}
                       </span>
                     </div>
                   </label>
                   {isDisabled && (
-                    <div className="text-[10px] text-amber-600 font-extrabold mr-7 mt-0.5">
+                    <div className="text-[10px] text-[#B88A35] font-extrabold mr-7 mt-0.5">
                       ⚠️{conflictTag}
                     </div>
                   )}
@@ -395,9 +465,9 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                 {activeAddons.map(key => (
                   <span 
                     key={key} 
-                    className="text-[10.5px] font-black bg-[#0F172A] text-white px-2 py-1 rounded-xl flex items-center gap-1 shadow-sm"
+                    className="text-[10.5px] font-black bg-[#171717] text-[#F1DDAA] border border-[#D6AD55]/40 px-2 py-1 rounded-xl flex items-center gap-1 shadow-sm"
                   >
-                    <Check size={10} className="text-[#FACC15]" />
+                    <Check size={10} className="text-[#D6AD55]" />
                     {((addons[key] as any) || {}).name}
                   </span>
                 ))}
@@ -412,9 +482,9 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
             <button
               type="button"
               onClick={() => setIsAddonsOpen(!isAddonsOpen)}
-              className="w-full flex items-center justify-center gap-1.5 bg-[#0F172A] hover:bg-black text-white py-2 px-4 rounded-xl font-black text-xs shadow transition-all duration-200 active:scale-95 cursor-pointer"
+              className="w-full flex items-center justify-center gap-1.5 bg-[#171717] hover:bg-black text-[#D6AD55] border border-[#D6AD55]/50 py-2 px-4 rounded-xl font-black text-xs shadow transition-all duration-200 active:scale-95 cursor-pointer"
             >
-              <Sliders size={14} className="text-[#FACC15]" />
+              <Sliders size={14} className="text-[#D6AD55]" />
               <span>{isAddonsOpen ? 'حفظ وإغلاق قائمة الخيارات' : `تعديل واختيار الإضافات (${activeAddons.length})`}</span>
               {isAddonsOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
@@ -444,7 +514,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                         key={key} 
                         className={`p-2.5 rounded-xl transition-all duration-200 border-2 ${
                           item.addons.includes(key)
-                            ? 'bg-[#FDFBF7] border-[#FACC15]'
+                            ? 'bg-[#F1DDAA]/25 border-[#D6AD55]'
                             : 'bg-white border-transparent'
                         }`}
                       >
@@ -461,7 +531,7 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                               checked={item.addons.includes(key)}
                               disabled={isDisabled}
                               onChange={() => !isDisabled && toggleAddon(item.id, key)}
-                              className={`w-5 h-5 mt-0.5 text-[#0F172A] rounded border-slate-300 focus:ring-[#FACC15] ${
+                              className={`w-5 h-5 mt-0.5 accent-[#171717] text-[#171717] rounded border-slate-300 focus:ring-[#D6AD55] ${
                                 isDisabled ? 'cursor-not-allowed text-slate-300' : 'cursor-pointer'
                               }`}
                             />
@@ -482,13 +552,13 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                           </div>
                           
                           <div className="text-left shrink-0">
-                            <span className="text-[10.5px] font-extrabold font-mono bg-slate-100 text-[#0F172A] px-2 py-0.5 rounded-lg border border-slate-200/60 inline-block">
+                            <span className="text-[10.5px] font-extrabold font-mono bg-slate-100 text-[#171717] px-2 py-0.5 rounded-lg border border-slate-200/60 inline-block">
                               {formatAddonPrice(addon)}
                             </span>
                           </div>
                         </label>
                         {isDisabled && (
-                          <div className="text-[10px] text-amber-600 font-extrabold mr-7 mt-0.5">
+                          <div className="text-[10px] text-[#B88A35] font-extrabold mr-7 mt-0.5">
                             ⚠️{conflictTag}
                           </div>
                         )}
@@ -520,10 +590,13 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
           ) : null}
           <div className="flex items-center gap-2">
             <span>إجمالي البند:</span>
-            <span className="text-xl sm:text-2xl font-black text-[#0F172A] font-display">{formatCurrency(item.itemTotal)}</span>
+            <span className="text-xl sm:text-2xl font-black text-[#171717] font-display">{formatCurrency(item.itemTotal)}</span>
           </div>
         </div>
       </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };

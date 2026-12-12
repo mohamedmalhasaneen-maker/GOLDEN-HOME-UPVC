@@ -1,0 +1,35 @@
+[
+  {
+    "id": "1797073774401",
+    "name": "عرض سعر تلقائي - ١٢‏/١٢‏/٢٠٢٦ ١١:٠٩ ص",
+    "customer": {
+      "name": "",
+      "phone": "",
+      "address": "",
+      "date": "2026-12-12",
+      "deliveryDate": "",
+      "discountType": "cash",
+      "discountValue": 0,
+      "notes": "",
+      "notesAmount": 0,
+      "additionalNotes": []
+    },
+    "items": [
+      {
+        "id": 1797073760309,
+        "title": "بند رقم 1 (مثال: شباك غرفه)",
+        "itemType": "window",
+        "width": 120,
+        "height": 120,
+        "profile": "newline",
+        "opening": "جرار",
+        "innerType": "glass",
+        "glassType": "أبيض شفاف",
+        "addons": [],
+        "quantity": 1
+      }
+    ],
+    "date": "١٢‏/١٢‏/٢٠٢٦",
+    "totalPrice": 4896
+  }
+]
