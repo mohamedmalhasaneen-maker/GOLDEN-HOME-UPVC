@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Save, Trash2, FolderOpen, Calendar, User, FileText, Check, AlertCircle, RefreshCw, Cloud, Search, Clock } from 'lucide-react';
 import { SavedQuote } from '../types';
+import { detectSavedQuoteSystem } from '../utils/systemNavigation';
 
 interface SavedQuotesModalProps {
   isOpen: boolean;
@@ -214,6 +215,8 @@ export default function SavedQuotesModal({
                   {filteredQuotes.map((quote) => {
                     const isConfirming = showConfirmLoad === quote.id;
                     const isQueuedSync = queuedEntityIds.includes(quote.id);
+                    const quoteSystem = detectSavedQuoteSystem(quote);
+                    const isWpcQuote = quoteSystem === 'wpc';
 
                     return (
                       <motion.div
@@ -227,6 +230,15 @@ export default function SavedQuotesModal({
                         <div className="space-y-1.5 flex-1 text-right">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-black text-[#171717] text-sm sm:text-base">{quote.name}</span>
+                            <span
+                              className={`text-[10px] font-black px-2 py-0.5 rounded-lg ${
+                                isWpcQuote
+                                  ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/50'
+                                  : 'bg-slate-100 text-slate-700'
+                              }`}
+                            >
+                              {isWpcQuote ? 'WPC' : 'UPVC'}
+                            </span>
                             <span className="text-[10px] sm:text-xs bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-lg flex items-center gap-1">
                               <Calendar size={11} />
                               {quote.date}
@@ -244,7 +256,11 @@ export default function SavedQuotesModal({
                               <User size={12} className="text-slate-400" />
                               العميل: {quote.customer.name || 'غير محدد'}
                             </span>
-                            <span>البنود: {quote.items.length}</span>
+                            <span>
+                              {isWpcQuote
+                                ? `أبواب WPC: ${quote.wpcDoors?.length || 0}`
+                                : `البنود: ${quote.items.length}`}
+                            </span>
                             <span className="text-[#B88A35] font-black">إجمالي القيمة: {formatCurrency(quote.totalPrice)}</span>
                           </div>
                         </div>

@@ -370,6 +370,88 @@ const ItemCard: React.FC<Props> = ({ item, index, updateItem, removeItem, toggle
                 </select>
               </div>
             )}
+
+            {item.opening === 'قلاب' && (
+              <div
+                className="col-span-2 bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-3"
+                data-testid={`exhaust-fan-section-${item.id}`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <span className="text-xs font-black text-[#171717]">وجود الشفاط</span>
+                  <div className="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+                    <button
+                      type="button"
+                      data-testid={`exhaust-fan-with-${item.id}`}
+                      aria-pressed={item.hasExhaustFan === 'with'}
+                      onClick={() => updateItem(item.id, 'hasExhaustFan', 'with')}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition cursor-pointer whitespace-nowrap ${
+                        item.hasExhaustFan === 'with'
+                          ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 shadow-sm'
+                          : 'text-slate-600 hover:bg-[#F1DDAA]/25'
+                      }`}
+                    >
+                      مع
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`exhaust-fan-without-${item.id}`}
+                      aria-pressed={item.hasExhaustFan === 'without'}
+                      onClick={() => updateItem(item.id, 'hasExhaustFan', 'without')}
+                      className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition cursor-pointer whitespace-nowrap ${
+                        item.hasExhaustFan === 'without'
+                          ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 shadow-sm'
+                          : 'text-slate-600 hover:bg-[#F1DDAA]/25'
+                      }`}
+                    >
+                      بدون
+                    </button>
+                  </div>
+                </div>
+
+                {item.hasExhaustFan === 'with' && (
+                  <div className="pt-2 border-t border-slate-200 space-y-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <span className="text-xs font-black text-[#171717]">
+                        مكان الشفاط <span className="text-amber-700">*</span>
+                      </span>
+                      <div className="flex gap-1.5 bg-white p-1 rounded-xl border border-slate-200">
+                        <button
+                          type="button"
+                          data-testid={`exhaust-fan-loc-glass-${item.id}`}
+                          aria-pressed={item.exhaustFanLocation === 'glass'}
+                          onClick={() => updateItem(item.id, 'exhaustFanLocation', 'glass')}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition cursor-pointer whitespace-nowrap ${
+                            item.exhaustFanLocation === 'glass'
+                              ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 shadow-sm'
+                              : 'text-slate-600 hover:bg-[#F1DDAA]/25'
+                          }`}
+                        >
+                          في الزجاج
+                        </button>
+                        <button
+                          type="button"
+                          data-testid={`exhaust-fan-loc-profile-${item.id}`}
+                          aria-pressed={item.exhaustFanLocation === 'profile'}
+                          onClick={() => updateItem(item.id, 'exhaustFanLocation', 'profile')}
+                          className={`px-3.5 py-1.5 rounded-lg text-xs font-black transition cursor-pointer whitespace-nowrap ${
+                            item.exhaustFanLocation === 'profile'
+                              ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45 shadow-sm'
+                              : 'text-slate-600 hover:bg-[#F1DDAA]/25'
+                          }`}
+                        >
+                          في القطاع
+                        </button>
+                      </div>
+                    </div>
+                    {!item.exhaustFanLocation && (
+                      <p className="text-[11px] font-bold text-amber-700">
+                        يرجى اختيار مكان الشفاط (في الزجاج أو في القطاع)
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
 

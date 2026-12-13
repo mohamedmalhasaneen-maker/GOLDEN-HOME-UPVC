@@ -464,6 +464,89 @@ export const MobileItemCard: React.FC<MobileItemCardProps> = ({
           </div>
         )}
 
+        {/* Exhaust Fan option strictly when opening === قلاب */}
+        {item.opening === 'قلاب' && (
+          <div
+            className="bg-slate-100/80 border border-slate-200/80 p-2.5 rounded-xl space-y-2"
+            data-testid={`mobile-exhaust-fan-section-${item.id}`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-black text-slate-800">وجود الشفاط:</span>
+              <div className="flex gap-1">
+                <button
+                  type="button"
+                  data-testid={`mobile-exhaust-fan-with-${item.id}`}
+                  aria-pressed={item.hasExhaustFan === 'with'}
+                  onClick={() => updateItem(item.id, 'hasExhaustFan', 'with')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
+                    item.hasExhaustFan === 'with'
+                      ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45'
+                      : 'bg-white text-slate-600 border border-slate-200'
+                  }`}
+                >
+                  مع
+                </button>
+                <button
+                  type="button"
+                  data-testid={`mobile-exhaust-fan-without-${item.id}`}
+                  aria-pressed={item.hasExhaustFan === 'without'}
+                  onClick={() => updateItem(item.id, 'hasExhaustFan', 'without')}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
+                    item.hasExhaustFan === 'without'
+                      ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45'
+                      : 'bg-white text-slate-600 border border-slate-200'
+                  }`}
+                >
+                  بدون
+                </button>
+              </div>
+            </div>
+
+            {item.hasExhaustFan === 'with' && (
+              <div className="pt-2 border-t border-slate-200/80 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-black text-slate-800">
+                    مكان الشفاط <span className="text-amber-700">*</span>:
+                  </span>
+                  <div className="flex gap-1">
+                    <button
+                      type="button"
+                      data-testid={`mobile-exhaust-fan-loc-glass-${item.id}`}
+                      aria-pressed={item.exhaustFanLocation === 'glass'}
+                      onClick={() => updateItem(item.id, 'exhaustFanLocation', 'glass')}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
+                        item.exhaustFanLocation === 'glass'
+                          ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45'
+                          : 'bg-white text-slate-600 border border-slate-200'
+                      }`}
+                    >
+                      في الزجاج
+                    </button>
+                    <button
+                      type="button"
+                      data-testid={`mobile-exhaust-fan-loc-profile-${item.id}`}
+                      aria-pressed={item.exhaustFanLocation === 'profile'}
+                      onClick={() => updateItem(item.id, 'exhaustFanLocation', 'profile')}
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-black transition cursor-pointer ${
+                        item.exhaustFanLocation === 'profile'
+                          ? 'bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/45'
+                          : 'bg-white text-slate-600 border border-slate-200'
+                      }`}
+                    >
+                      في القطاع
+                    </button>
+                  </div>
+                </div>
+                {!item.exhaustFanLocation && (
+                  <p className="text-[11px] font-bold text-amber-700">
+                    يرجى اختيار مكان الشفاط (في الزجاج أو في القطاع)
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Inner Type Selector Pills (Glass vs Panel) */}
         <div>
           <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">

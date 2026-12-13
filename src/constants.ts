@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Profile, Addon } from './types';
+import { Profile, Addon, WpcPricingConfig, WpcDoorSizePreset, WpcPackageType, WpcAddonId } from './types';
 
 export const PROFILES: Record<string, Profile> = {
   newline: { id: 'newline', name: 'نيولاين (مصري اقتصادي)', price: 3400 },
@@ -40,6 +40,96 @@ export const OPENING_TYPES = [
   'مفصلي', 'جرار', 'قلاب', 'ثابت'
 ];
 
+export const DEFAULT_WPC_PRICING: WpcPricingConfig = {
+  inclusivePackage: 9000,
+  supplyOnlyPackage: 7000,
+  standardSize70: 0,
+  standardSize80: 0,
+  standardSize90: 0,
+  accessories: 950,
+  carving: 650,
+  printing: 500,
+  customSize: 600,
+  casingSingle: 900,
+  casingDouble: 1800,
+};
+
+export const WPC_STANDARD_SIZES: Array<{
+  id: Exclude<WpcDoorSizePreset, 'custom'>;
+  label: string;
+  width: number;
+  height: number;
+  pricingKey: keyof Pick<WpcPricingConfig, 'standardSize70' | 'standardSize80' | 'standardSize90'>;
+}> = [
+  { id: '70x215', label: '70 × 215 سم', width: 70, height: 215, pricingKey: 'standardSize70' },
+  { id: '80x215', label: '80 × 215 سم', width: 80, height: 215, pricingKey: 'standardSize80' },
+  { id: '90x215', label: '90 × 215 سم', width: 90, height: 215, pricingKey: 'standardSize90' },
+];
+
+export const WPC_PACKAGE_DEFS: Array<{
+  id: WpcPackageType;
+  title: string;
+  subtitle: string;
+  pricingKey: keyof Pick<WpcPricingConfig, 'inclusivePackage' | 'supplyOnlyPackage'>;
+}> = [
+  {
+    id: 'inclusive',
+    title: 'شامل النقل والتركيب والإكسسوارات',
+    subtitle: 'السعر الأساسي شامل التوصيل والتركيب ومجموعة الإكسسوارات الأساسية',
+    pricingKey: 'inclusivePackage',
+  },
+  {
+    id: 'supply_only',
+    title: 'بدون نقل أو تركيب أو إكسسوارات',
+    subtitle: 'توريد الباب فقط (يمكنك اختيار الإكسسوارات والإضافات بشكل مستقل)',
+    pricingKey: 'supplyOnlyPackage',
+  },
+];
+
+export const WPC_ADDON_DEFS: Array<{
+  id: WpcAddonId;
+  name: string;
+  description: string;
+  pricingKey: keyof WpcPricingConfig;
+}> = [
+  {
+    id: 'accessories',
+    name: 'إكسسوارات',
+    description: 'طقم الإكسسوارات والمفصلات والكالون',
+    pricingKey: 'accessories',
+  },
+  {
+    id: 'carving',
+    name: 'حفر',
+    description: 'حفر CNC حسب التصميم المختار',
+    pricingKey: 'carving',
+  },
+  {
+    id: 'printing',
+    name: 'طباعة',
+    description: 'طباعة ديكورية عالية الجودة على ضلفة الباب',
+    pricingKey: 'printing',
+  },
+  {
+    id: 'customSize',
+    name: 'مقاس خاص',
+    description: 'تُفعّل تلقائياً وإلزامياً عند اختيار «مقاس آخر»',
+    pricingKey: 'customSize',
+  },
+  {
+    id: 'casingSingle',
+    name: 'تجليدة سنجل',
+    description: 'تجليدة برواز من جهة واحدة (لا تجتمع مع التجليدة الدبل)',
+    pricingKey: 'casingSingle',
+  },
+  {
+    id: 'casingDouble',
+    name: 'تجليدة دبل داخلي وخارجي',
+    description: 'تجليدة برواز كاملة من الجهتين (لا تجتمع مع التجليدة السنجل)',
+    pricingKey: 'casingDouble',
+  },
+];
+
 export const BRAND_LOGO_URL = '/assets/aistudio/WhatsApp_Image_2026-12-11_at_6.32.18_PM_25958a61.jpeg';
 
 export const GOLDEN_HOME_PHONES = [
@@ -68,4 +158,5 @@ export const GOLDEN_HOME_SOCIALS = {
   instagram: 'https://www.instagram.com/goldenhome.pvc?dmpr=M291bTZzMmt3N2Rx',
   instagramHandle: '@goldenhome.pvc',
 } as const;
+
 

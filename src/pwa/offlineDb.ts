@@ -1,5 +1,5 @@
-import { Profile, Addon, SavedQuote, SavedCustomer, CustomerInfo, QuoteItem } from '../types';
-import { PROFILES, ADDONS, GLASS_TYPES, OPENING_TYPES } from '../constants';
+import { Profile, Addon, SavedQuote, SavedCustomer, CustomerInfo, QuoteItem, ActiveMainTab, WpcDoorItem, WpcPricingConfig, QuoteSystem, SystemStep } from '../types';
+import { PROFILES, ADDONS, GLASS_TYPES, OPENING_TYPES, DEFAULT_WPC_PRICING } from '../constants';
 
 const DB_NAME = 'goldenhome_db';
 const DB_VERSION = 1;
@@ -28,8 +28,13 @@ export interface OfflineQueueItem {
 
 export interface DraftQuoteState {
   customer: CustomerInfo;
+  wpcCustomer?: CustomerInfo;
   items: QuoteItem[];
-  activeMainTab?: 'input' | 'quote';
+  wpcDoors?: WpcDoorItem[];
+  activeSystem?: QuoteSystem;
+  upvcStep?: SystemStep;
+  wpcStep?: SystemStep;
+  activeMainTab?: ActiveMainTab;
   updatedAt: number;
 }
 
@@ -188,6 +193,15 @@ export async function saveDraftQuoteState(draft: DraftQuoteState): Promise<void>
 
 export async function loadDraftQuoteState(): Promise<DraftQuoteState | null> {
   return getSetting<DraftQuoteState>('draft_quote_state');
+}
+
+export async function saveWpcPricingToDb(pricing: WpcPricingConfig): Promise<void> {
+  await setSetting('wpc_pricing_config', pricing);
+}
+
+export async function loadWpcPricingFromDb(): Promise<WpcPricingConfig> {
+  const saved = await getSetting<Partial<WpcPricingConfig>>('wpc_pricing_config');
+  return saved ? { ...DEFAULT_WPC_PRICING, ...saved } : DEFAULT_WPC_PRICING;
 }
 
 // ---------------- Catalog (Products / Profiles / Addons) ----------------

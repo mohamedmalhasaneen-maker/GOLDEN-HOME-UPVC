@@ -8,12 +8,15 @@ import {
   X,
   RefreshCw,
   AlertCircle,
-  AlertTriangle
+  AlertTriangle,
+  Printer,
+  ArrowRight
 } from 'lucide-react';
 import jspdf from 'jspdf';
 import * as htmlToImage from 'html-to-image';
 import html2canvas from 'html2canvas';
 import { BRAND_LOGO_URL, GOLDEN_HOME_PHONES } from '../constants';
+import { formatExhaustFanText } from '../utils/itemRules';
 
 interface Props {
   customer: CustomerInfo;
@@ -421,6 +424,22 @@ function measureQuoteAutoFit(params: {
       box.appendChild(hingeEl);
     }
 
+    const fanText = formatExhaustFanText(item);
+    let fanPresenceEl: HTMLDivElement | null = null;
+    let fanLocationEl: HTMLDivElement | null = null;
+    if (fanText.presenceText) {
+      fanPresenceEl = document.createElement('div');
+      fanPresenceEl.style.cssText = 'font-weight:700;overflow-wrap:anywhere;word-break:break-word;margin:0;padding:0;';
+      fanPresenceEl.textContent = fanText.presenceText;
+      box.appendChild(fanPresenceEl);
+    }
+    if (fanText.locationText) {
+      fanLocationEl = document.createElement('div');
+      fanLocationEl.style.cssText = 'font-weight:700;overflow-wrap:anywhere;word-break:break-word;margin:0;padding:0;';
+      fanLocationEl.textContent = fanText.locationText;
+      box.appendChild(fanLocationEl);
+    }
+
     let profileFit: CellFitStyle | null = null;
     for (let s = 0; s < profileSteps.length; s++) {
       const fPx = profileSteps[s];
@@ -444,6 +463,14 @@ function measureQuoteAutoFit(params: {
       if (hingeEl) {
         hingeEl.style.fontSize = `${subPx}px`;
         hingeEl.style.lineHeight = String(subLH);
+      }
+      if (fanPresenceEl) {
+        fanPresenceEl.style.fontSize = `${subPx}px`;
+        fanPresenceEl.style.lineHeight = String(subLH);
+      }
+      if (fanLocationEl) {
+        fanLocationEl.style.fontSize = `${subPx}px`;
+        fanLocationEl.style.lineHeight = String(subLH);
       }
 
       if (box.scrollHeight <= safeCellHeightPx && box.scrollWidth <= PROFILE_BOX_WIDTH_PX + 1) {
@@ -2109,6 +2136,38 @@ export default function DetailedQuoteView({
                                   {item.hingePanes || 'ضلفة'}
                                 </div>
                               )}
+                              {(() => {
+                                const fanText = formatExhaustFanText(item);
+                                if (!fanText.presenceText) return null;
+                                return (
+                                  <>
+                                    <div
+                                      className="text-[#0F172A] font-bold"
+                                      style={{
+                                        fontSize: `${profileFit.secondaryFontSizePx}px`,
+                                        lineHeight: profileFit.secondaryLineHeight,
+                                        overflowWrap: 'anywhere',
+                                        wordBreak: 'break-word'
+                                      }}
+                                    >
+                                      {fanText.presenceText}
+                                    </div>
+                                    {fanText.locationText && (
+                                      <div
+                                        className="text-slate-600 font-bold"
+                                        style={{
+                                          fontSize: `${profileFit.secondaryFontSizePx}px`,
+                                          lineHeight: profileFit.secondaryLineHeight,
+                                          overflowWrap: 'anywhere',
+                                          wordBreak: 'break-word'
+                                        }}
+                                      >
+                                        {fanText.locationText}
+                                      </div>
+                                    )}
+                                  </>
+                                );
+                              })()}
                             </div>
                           </div>
                         </td>
@@ -2413,13 +2472,36 @@ export default function DetailedQuoteView({
             </div>
           </div>
 
-          {/* Left Zone: Primary CTA: Download PDF (no empty layout slot) */}
-          <div className="flex items-center justify-end w-full lg:w-auto shrink-0">
+          {/* Left Zone: Navigation Back, Print, and Primary CTA: Download PDF */}
+          <div className="flex flex-wrap items-center justify-end gap-2 w-full lg:w-auto shrink-0">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                data-testid="upvc-back-to-calc-btn"
+                className="min-h-[40px] sm:min-h-[42px] px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+              >
+                <ArrowRight size={14} />
+                <span>تعديل بنود UPVC</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => window.print()}
+              data-testid="upvc-print-btn"
+              className="min-h-[40px] sm:min-h-[42px] px-3.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-black flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+            >
+              <Printer size={14} />
+              <span>طباعة</span>
+            </button>
+
             <button
               type="button"
               onClick={handleDownloadPdf}
               disabled={isExporting}
-              className="w-full sm:w-auto min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 rounded-xl bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-colors duration-150 cursor-pointer whitespace-nowrap active:scale-95 disabled:opacity-60"
+              data-testid="upvc-download-pdf-btn"
+              className="flex-1 sm:flex-none min-h-[40px] sm:min-h-[42px] px-4 sm:px-5 rounded-xl bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] text-xs font-black flex items-center justify-center gap-1.5 shadow-sm transition-colors duration-150 cursor-pointer whitespace-nowrap active:scale-95 disabled:opacity-60"
               title="تنزيل ملف PDF"
             >
               {isExporting ? (

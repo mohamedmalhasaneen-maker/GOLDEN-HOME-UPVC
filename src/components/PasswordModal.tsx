@@ -1,19 +1,18 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { X, Lock, AlertCircle, KeyRound, CheckCircle2 } from 'lucide-react';
+import { verifyAppPasscode } from '../utils/auth';
 
 interface PasswordModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  requiredPassword?: string;
 }
 
 export default function PasswordModal({
   isOpen,
   onClose,
   onSuccess,
-  requiredPassword = '000000'
 }: PasswordModalProps) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
@@ -23,14 +22,14 @@ export default function PasswordModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === requiredPassword) {
+    if (verifyAppPasscode(password)) {
       setError(false);
       setSuccess(true);
       setTimeout(() => {
         setPassword('');
         setSuccess(false);
         onSuccess();
-      }, 600);
+      }, 450);
     } else {
       setError(true);
       setPassword('');
