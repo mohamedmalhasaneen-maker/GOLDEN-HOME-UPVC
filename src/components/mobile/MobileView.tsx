@@ -1,6 +1,6 @@
 import React from 'react';
 import { AnimatePresence } from 'motion/react';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, FileText, Plus } from 'lucide-react';
 import {
   QuoteItem,
   CalculatedItem,
@@ -71,6 +71,10 @@ interface MobileViewProps {
   wpcDoors: WpcDoorItem[];
   wpcSummary: WpcCalculationSummary;
   wpcPricing: WpcPricingConfig;
+  upvcQuoteNumber: string;
+  wpcQuoteNumber: string;
+  onOpenNewUpvcQuote: () => void;
+  onOpenNewWpcQuote: () => void;
   onAddWpcDoor: () => void;
   onRemoveWpcDoor: (id: number) => void;
   onUpdateWpcDoorField: (id: number, field: keyof WpcDoorItem, value: unknown) => void;
@@ -116,6 +120,10 @@ export const MobileView: React.FC<MobileViewProps> = ({
   wpcDoors,
   wpcSummary,
   wpcPricing,
+  upvcQuoteNumber,
+  wpcQuoteNumber,
+  onOpenNewUpvcQuote,
+  onOpenNewWpcQuote,
   onAddWpcDoor,
   onRemoveWpcDoor,
   onUpdateWpcDoorField,
@@ -172,6 +180,17 @@ export const MobileView: React.FC<MobileViewProps> = ({
       {activeSystem === 'upvc' && activeStep === 'calc' && (
         <main className="px-3 py-4 space-y-4 w-full max-w-full box-border">
           <div className="space-y-4">
+            {/* Top Mobile Quote Number Bar for UPVC Calc Page */}
+            <div className="bg-white rounded-2xl border-2 border-slate-200 border-r-4 border-r-[#D6AD55] px-3.5 py-2.5 shadow-xs flex items-center justify-between gap-2.5">
+              <span className="text-[11px] font-bold text-slate-500">رقم العرض الحالي (UPVC)</span>
+              <span
+                data-testid="mobile-upvc-quote-number"
+                className="font-mono font-black text-xs text-[#171717] tabular-nums"
+              >
+                {upvcQuoteNumber}
+              </span>
+            </div>
+
             <PricingTable profiles={profiles} addons={addons} />
 
             <MobileCustomerForm
@@ -181,6 +200,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
               onOpenCustomersModal={onOpenCustomers}
               onSaveCustomerToDirectory={handleSaveCustomerFromForm}
               onSelectCustomer={handleSelectCustomer}
+              onOpenNewQuote={onOpenNewUpvcQuote}
             />
 
             <div className="flex items-center justify-between pt-1">
@@ -193,22 +213,41 @@ export const MobileView: React.FC<MobileViewProps> = ({
             </div>
 
             <div className="space-y-3">
-              <AnimatePresence mode="popLayout">
-                {calculations.itemsCalculated.map((item, index) => (
-                  <MobileItemCard
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    updateItem={updateItem}
-                    removeItem={removeItem}
-                    toggleAddon={toggleAddon}
-                    formatCurrency={formatCurrency}
-                    profiles={profiles}
-                    addons={addons}
-                    onDuplicateItem={onDuplicateItem}
-                  />
-                ))}
-              </AnimatePresence>
+              {calculations.itemsCalculated.length === 0 ? (
+                <div
+                  data-testid="mobile-upvc-empty-items-state"
+                  className="bg-white rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center space-y-3"
+                >
+                  <p className="text-xs font-black text-[#171717]">
+                    لا توجد بنود مضافة في العرض الجديد حالياً
+                  </p>
+                  <button
+                    type="button"
+                    onClick={addNewItem}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#171717] text-[#D6AD55] border border-[#D6AD55]/50 text-xs font-black cursor-pointer"
+                  >
+                    <Plus size={14} />
+                    <span>إضافة بند جديد (شباك / باب)</span>
+                  </button>
+                </div>
+              ) : (
+                <AnimatePresence mode="popLayout">
+                  {calculations.itemsCalculated.map((item, index) => (
+                    <MobileItemCard
+                      key={item.id}
+                      item={item}
+                      index={index}
+                      updateItem={updateItem}
+                      removeItem={removeItem}
+                      toggleAddon={toggleAddon}
+                      formatCurrency={formatCurrency}
+                      profiles={profiles}
+                      addons={addons}
+                      onDuplicateItem={onDuplicateItem}
+                    />
+                  ))}
+                </AnimatePresence>
+              )}
             </div>
 
             <MobileSummaryBox
@@ -248,6 +287,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
           formatCurrency={formatCurrency}
           profiles={profiles}
           addons={addons}
+          quoteNumber={upvcQuoteNumber}
           onBack={() => selectStepAndScroll('calc')}
         />
       )}
@@ -260,6 +300,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
             doors={wpcDoors}
             summary={wpcSummary}
             pricing={wpcPricing}
+            quoteNumber={wpcQuoteNumber}
             formatCurrency={formatCurrency}
             onAddDoor={onAddWpcDoor}
             onRemoveDoor={onRemoveWpcDoor}
@@ -268,6 +309,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
             onSelectPackage={onSelectWpcPackage}
             onToggleAddon={onToggleWpcAddon}
             onGoToWpcPreview={() => selectStepAndScroll('preview')}
+            onOpenNewQuote={onOpenNewWpcQuote}
             customerFormSlot={
               <MobileCustomerForm
                 customer={wpcCustomer}
@@ -276,6 +318,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
                 onOpenCustomersModal={onOpenCustomers}
                 onSaveCustomerToDirectory={handleSaveWpcCustomerFromForm}
                 onSelectCustomer={handleSelectWpcCustomer}
+                onOpenNewQuote={onOpenNewWpcQuote}
               />
             }
           />
@@ -287,6 +330,7 @@ export const MobileView: React.FC<MobileViewProps> = ({
           customer={wpcCustomer}
           summary={wpcSummary}
           pricing={wpcPricing}
+          quoteNumber={wpcQuoteNumber}
           formatCurrency={formatCurrency}
           onBackToWpc={() => selectStepAndScroll('calc')}
         />

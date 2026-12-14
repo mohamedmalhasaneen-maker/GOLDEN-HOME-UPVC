@@ -128,6 +128,7 @@ export interface CalculatedItem extends QuoteItem {
 export interface SavedQuote {
   id: string;
   name: string;
+  quoteNumber?: string;
   system?: QuoteSystem;
   customer: CustomerInfo;
   items: QuoteItem[];

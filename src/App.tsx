@@ -76,6 +76,16 @@ import {
   switchQuoteSystem,
   toActiveMainTab,
 } from './utils/systemNavigation';
+import {
+  INITIAL_WPC_STARTER_DOOR_ID,
+  buildAutoSaveQuoteName,
+  createInitialStarterUpvcItem,
+  formatSystemQuoteNumber,
+  generateNumericQuoteId,
+  hasUpvcQuoteData,
+  hasWpcQuoteData,
+  sanitizeQuoteSequence,
+} from './utils/newQuote';
 
 import Header from './components/Header';
 import { SystemNavigationBar } from './components/SystemNavigationBar';
@@ -89,6 +99,7 @@ import QrModal from './components/QrModal';
 import SavedQuotesModal from './components/SavedQuotesModal';
 import CustomersModal from './components/CustomersModal';
 import PasswordModal from './components/PasswordModal';
+import { NewQuoteConfirmModal } from './components/NewQuoteConfirmModal';
 import AiMekawyChat from './components/AiMekawyChat';
 import { MobileView } from './components/mobile/MobileView';
 import { WpcCalculatorView } from './components/wpc/WpcCalculatorView';
@@ -117,6 +128,10 @@ function readLocalDraft(): {
   wpcCustomer?: CustomerInfo;
   items?: QuoteItem[];
   wpcDoors?: WpcDoorItem[];
+  upvcQuoteNumber?: string;
+  wpcQuoteNumber?: string;
+  upvcQuoteSeq?: number;
+  wpcQuoteSeq?: number;
   activeSystem?: QuoteSystem;
   upvcStep?: SystemStep;
   wpcStep?: SystemStep;
@@ -163,12 +178,30 @@ export default function App() {
   const [isSavedQuotesModalOpen, setIsSavedQuotesModalOpen] = useState(false);
   const [isCustomersModalOpen, setIsCustomersModalOpen] = useState(false);
   const [passwordTarget, setPasswordTarget] = useState<'quotes' | 'customers' | null>(null);
+  const [pendingNewQuoteSystem, setPendingNewQuoteSystem] = useState<QuoteSystem | null>(null);
   const [navState, setNavState] = useState<SystemNavigationState>(
     () => resolveInitialNavState(initialDraftRef.current)
   );
   const activeSystem = navState.activeSystem;
   const activeStep = getActiveStep(navState);
   const activeMainTab = toActiveMainTab(navState);
+
+  const [upvcQuoteSeq, setUpvcQuoteSeq] = useState<number>(() =>
+    sanitizeQuoteSequence(initialDraftRef.current?.upvcQuoteSeq, 1)
+  );
+  const [wpcQuoteSeq, setWpcQuoteSeq] = useState<number>(() =>
+    sanitizeQuoteSequence(initialDraftRef.current?.wpcQuoteSeq, 1)
+  );
+  const [upvcQuoteNumber, setUpvcQuoteNumber] = useState<string>(
+    () =>
+      initialDraftRef.current?.upvcQuoteNumber ||
+      formatSystemQuoteNumber('upvc', sanitizeQuoteSequence(initialDraftRef.current?.upvcQuoteSeq, 1))
+  );
+  const [wpcQuoteNumber, setWpcQuoteNumber] = useState<string>(
+    () =>
+      initialDraftRef.current?.wpcQuoteNumber ||
+      formatSystemQuoteNumber('wpc', sanitizeQuoteSequence(initialDraftRef.current?.wpcQuoteSeq, 1))
+  );
 
   const [savedCustomers, setSavedCustomers] = useState<SavedCustomer[]>(() => {
     try {
@@ -367,11 +400,23 @@ export default function App() {
         if (hydrated.draft && (!initialDraftRef.current || (hydrated.draft.updatedAt || 0) >= localDraftUpdatedAt)) {
           if (hydrated.draft.customer) setCustomer(hydrated.draft.customer);
           if (hydrated.draft.wpcCustomer) setWpcCustomer(hydrated.draft.wpcCustomer);
-          if (Array.isArray(hydrated.draft.items) && hydrated.draft.items.length > 0) {
+          if (Array.isArray(hydrated.draft.items)) {
             setItems(hydrated.draft.items);
           }
-          if (Array.isArray(hydrated.draft.wpcDoors) && hydrated.draft.wpcDoors.length > 0) {
+          if (Array.isArray(hydrated.draft.wpcDoors)) {
             setWpcDoors(hydrated.draft.wpcDoors);
+          }
+          if (hydrated.draft.upvcQuoteSeq) {
+            setUpvcQuoteSeq(sanitizeQuoteSequence(hydrated.draft.upvcQuoteSeq, 1));
+          }
+          if (hydrated.draft.wpcQuoteSeq) {
+            setWpcQuoteSeq(sanitizeQuoteSequence(hydrated.draft.wpcQuoteSeq, 1));
+          }
+          if (hydrated.draft.upvcQuoteNumber) {
+            setUpvcQuoteNumber(hydrated.draft.upvcQuoteNumber);
+          }
+          if (hydrated.draft.wpcQuoteNumber) {
+            setWpcQuoteNumber(hydrated.draft.wpcQuoteNumber);
           }
           if (hydrated.draft.activeSystem || hydrated.draft.upvcStep || hydrated.draft.wpcStep) {
             setNavState({
@@ -546,29 +591,15 @@ export default function App() {
   ));
 
   const [items, setItems] = useState<QuoteItem[]>(() => (
-    Array.isArray(initialDraftRef.current?.items) && initialDraftRef.current.items.length > 0
+    Array.isArray(initialDraftRef.current?.items)
       ? initialDraftRef.current.items
-      : [
-          {
-            id: Date.now(),
-            title: 'بند رقم 1 (مثال: شباك غرفه)',
-            itemType: 'window',
-            width: 120,
-            height: 120,
-            profile: 'newline',
-            opening: 'جرار',
-            innerType: 'glass',
-            glassType: 'أبيض شفاف',
-            addons: [],
-            quantity: 1
-          }
-        ]
+      : [createInitialStarterUpvcItem()]
   ));
 
   const [wpcDoors, setWpcDoors] = useState<WpcDoorItem[]>(() => (
-    Array.isArray(initialDraftRef.current?.wpcDoors) && initialDraftRef.current.wpcDoors.length > 0
+    Array.isArray(initialDraftRef.current?.wpcDoors)
       ? initialDraftRef.current.wpcDoors
-      : [createDefaultWpcDoor(1)]
+      : [createDefaultWpcDoor(1, INITIAL_WPC_STARTER_DOOR_ID)]
   ));
 
   // Persist user's active quote draft & selections synchronously to localStorage + IndexedDB (works 100% offline & survives instant reload)
@@ -578,6 +609,10 @@ export default function App() {
       wpcCustomer,
       items,
       wpcDoors,
+      upvcQuoteNumber,
+      wpcQuoteNumber,
+      upvcQuoteSeq,
+      wpcQuoteSeq,
       activeSystem: navState.activeSystem,
       upvcStep: navState.upvcStep,
       wpcStep: navState.wpcStep,
@@ -601,7 +636,7 @@ export default function App() {
       clearTimeout(timer);
       window.removeEventListener('pagehide', flushNow);
     };
-  }, [customer, wpcCustomer, items, wpcDoors, navState, activeMainTab]);
+  }, [customer, wpcCustomer, items, wpcDoors, upvcQuoteNumber, wpcQuoteNumber, upvcQuoteSeq, wpcQuoteSeq, navState, activeMainTab]);
 
   const handleSelectSystem = (nextSystem: QuoteSystem) => {
     setNavState((prev) => switchQuoteSystem(prev, nextSystem));
@@ -615,35 +650,40 @@ export default function App() {
 
   const addNewItem = () => {
     setNavState((prev) => ({ ...prev, activeSystem: 'upvc', upvcStep: 'calc' }));
-    setItems([
-      ...items,
-      {
-        id: Date.now(),
-        title: `بند رقم ${items.length + 1}`,
-        itemType: 'window',
-        width: 100,
-        height: 100,
-        profile: 'newline',
-        opening: 'جرار',
-        innerType: 'glass',
-        glassType: 'أبيض شفاف',
-        addons: [],
-        quantity: 1,
-        isCollapsed: false,
-      }
-    ]);
+    setItems((prev) => {
+      const nextId = Math.max(Date.now(), prev.reduce((m, i) => Math.max(m, i.id || 0), 0) + 1);
+      return [
+        ...prev,
+        {
+          id: nextId,
+          title: `بند رقم ${prev.length + 1}`,
+          itemType: 'window',
+          width: 100,
+          height: 100,
+          profile: 'newline',
+          opening: 'جرار',
+          innerType: 'glass',
+          glassType: 'أبيض شفاف',
+          addons: [],
+          quantity: 1,
+          isCollapsed: false,
+        },
+      ];
+    });
   };
 
   const handleDuplicateItem = (itemToDuplicate: QuoteItem) => {
     setNavState((prev) => ({ ...prev, activeSystem: 'upvc', upvcStep: 'calc' }));
-    const newId = Date.now();
-    const newItem: QuoteItem = {
-      ...itemToDuplicate,
-      id: newId,
-      title: `${itemToDuplicate.title} (نسخة)`,
-      isCollapsed: false,
-    };
-    setItems(prev => [...prev, newItem]);
+    setItems((prev) => {
+      const newId = Math.max(Date.now(), prev.reduce((m, i) => Math.max(m, i.id || 0), 0) + 1);
+      const newItem: QuoteItem = {
+        ...itemToDuplicate,
+        id: newId,
+        title: `${itemToDuplicate.title} (نسخة)`,
+        isCollapsed: false,
+      };
+      return [...prev, newItem];
+    });
   };
 
   const removeItem = (id: number) => {
@@ -692,7 +732,10 @@ export default function App() {
   // Independent WPC Door CRUD handlers (never mixed with UPVC items)
   const addNewWpcDoor = () => {
     setNavState((prev) => ({ ...prev, activeSystem: 'wpc', wpcStep: 'calc' }));
-    setWpcDoors((prev) => [...prev, createDefaultWpcDoor(prev.length + 1)]);
+    setWpcDoors((prev) => {
+      const nextId = Math.max(Date.now(), prev.reduce((m, d) => Math.max(m, d.id || 0), 0) + 1);
+      return [...prev, createDefaultWpcDoor(prev.length + 1, nextId)];
+    });
   };
 
   const removeWpcDoor = (id: number) => {
@@ -743,22 +786,29 @@ export default function App() {
     setWpcCustomer(prev => ({ ...prev, [field]: value }));
   };
 
-  const handleSaveCurrentQuote = (name: string) => {
-    const isWpcActive = activeSystem === 'wpc';
+  const handleSaveCurrentQuote = (
+    name: string,
+    options?: { systemOverride?: QuoteSystem; quoteNumberOverride?: string }
+  ) => {
+    const targetSystem = options?.systemOverride || activeSystem;
+    const isWpcActive = targetSystem === 'wpc';
     const targetCustomer = isWpcActive ? wpcCustomer : customer;
+    const targetQuoteNumber =
+      options?.quoteNumberOverride || (isWpcActive ? wpcQuoteNumber : upvcQuoteNumber);
     const { finalPrice: upvcFinalPrice } = calculateFinalQuoteSummary(calculations.totalPrice, customer);
 
     const newQuote = buildScopedSavedQuote({
-      id: Date.now().toString(),
+      id: generateNumericQuoteId(savedQuotes),
       name,
-      system: activeSystem,
+      quoteNumber: targetQuoteNumber,
+      system: targetSystem,
       customer: targetCustomer,
       items,
       wpcDoors,
       date: new Date().toLocaleDateString('ar-EG'),
       totalPrice: isWpcActive ? wpcSummary.totalPrice : upvcFinalPrice,
     });
-    const updated = [newQuote, ...savedQuotes.filter(q => q.id !== newQuote.id)];
+    const updated = [newQuote, ...savedQuotes];
     setSavedQuotes(updated);
     void upsertQuoteInDb(newQuote);
     try {
@@ -778,6 +828,56 @@ export default function App() {
         address: (targetCustomer.address || '').trim(),
       });
     }
+  };
+
+  const executeOpenNewQuote = (targetSystem: QuoteSystem, shouldSaveCurrent: boolean) => {
+    if (shouldSaveCurrent) {
+      const targetCustomer = targetSystem === 'wpc' ? wpcCustomer : customer;
+      const targetNumber = targetSystem === 'wpc' ? wpcQuoteNumber : upvcQuoteNumber;
+      const autoName = buildAutoSaveQuoteName({
+        system: targetSystem,
+        quoteNumber: targetNumber,
+        customerName: targetCustomer.name,
+      });
+      handleSaveCurrentQuote(autoName, {
+        systemOverride: targetSystem,
+        quoteNumberOverride: targetNumber,
+      });
+    }
+
+    if (targetSystem === 'wpc') {
+      const nextSeq = wpcQuoteSeq + 1;
+      const nextNumber = formatSystemQuoteNumber('wpc', nextSeq);
+      setWpcQuoteSeq(nextSeq);
+      setWpcQuoteNumber(nextNumber);
+      setWpcCustomer(createDefaultCustomerInfo());
+      setWpcDoors([]);
+      setNavState((prev) => ({ ...prev, activeSystem: 'wpc', wpcStep: 'calc' }));
+    } else {
+      const nextSeq = upvcQuoteSeq + 1;
+      const nextNumber = formatSystemQuoteNumber('upvc', nextSeq);
+      setUpvcQuoteSeq(nextSeq);
+      setUpvcQuoteNumber(nextNumber);
+      setCustomer(createDefaultCustomerInfo());
+      setItems([]);
+      setNavState((prev) => ({ ...prev, activeSystem: 'upvc', upvcStep: 'calc' }));
+    }
+
+    setPendingNewQuoteSystem(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleRequestNewQuote = (targetSystem: QuoteSystem) => {
+    const hasData =
+      targetSystem === 'wpc'
+        ? hasWpcQuoteData(wpcCustomer, wpcDoors)
+        : hasUpvcQuoteData(customer, items);
+
+    if (hasData) {
+      setPendingNewQuoteSystem(targetSystem);
+      return;
+    }
+    executeOpenNewQuote(targetSystem, false);
   };
 
   const handleSaveCustomer = async (data: { name: string; phone: string; address?: string; notes?: string }) => {
@@ -862,16 +962,18 @@ export default function App() {
     const quoteSystem = detectSavedQuoteSystem(quote);
     if (quoteSystem === 'wpc') {
       setWpcCustomer(quote.customer);
-      if (Array.isArray(quote.wpcDoors) && quote.wpcDoors.length > 0) {
-        setWpcDoors(quote.wpcDoors);
+      setWpcDoors(Array.isArray(quote.wpcDoors) ? quote.wpcDoors : []);
+      if (quote.quoteNumber) {
+        setWpcQuoteNumber(quote.quoteNumber);
       }
       setNavState((prev) => ({ ...prev, activeSystem: 'wpc', wpcStep: 'calc' }));
       return;
     }
 
     setCustomer(quote.customer);
-    if (Array.isArray(quote.items) && quote.items.length > 0) {
-      setItems(quote.items);
+    setItems(Array.isArray(quote.items) ? quote.items : []);
+    if (quote.quoteNumber) {
+      setUpvcQuoteNumber(quote.quoteNumber);
     }
     setNavState((prev) => ({ ...prev, activeSystem: 'upvc', upvcStep: 'calc' }));
   };
@@ -944,6 +1046,10 @@ export default function App() {
         wpcDoors={wpcDoors}
         wpcSummary={wpcSummary}
         wpcPricing={wpcPricing}
+        upvcQuoteNumber={upvcQuoteNumber}
+        wpcQuoteNumber={wpcQuoteNumber}
+        onOpenNewUpvcQuote={() => handleRequestNewQuote('upvc')}
+        onOpenNewWpcQuote={() => handleRequestNewQuote('wpc')}
         onAddWpcDoor={addNewWpcDoor}
         onRemoveWpcDoor={removeWpcDoor}
         onUpdateWpcDoorField={updateWpcDoorField}
@@ -983,17 +1089,39 @@ export default function App() {
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-3xl border-2 border-slate-200 border-r-8 border-r-[#D6AD55] p-8 mb-10 print:hidden overflow-hidden relative shadow-sm"
+              className="bg-white rounded-3xl border-2 border-slate-200 border-r-8 border-r-[#D6AD55] p-6 sm:p-8 mb-10 print:hidden overflow-hidden relative shadow-sm space-y-4"
             >
-              <h2 className="text-2xl font-display font-black text-[#171717] mb-4 flex items-center gap-3">
-                <span className="glass-icon-light p-2 rounded-xl text-[#B88A35] inline-flex items-center justify-center shrink-0">
-                  <Calculator size={24} />
+              <div className="space-y-2">
+                <h2 className="text-2xl font-display font-black text-[#171717] flex items-center gap-3">
+                  <span className="glass-icon-light p-2 rounded-xl text-[#B88A35] inline-flex items-center justify-center shrink-0">
+                    <Calculator size={24} />
+                  </span>
+                  بوابة GOLDEN HOME للتسعير التفاعلي
+                </h2>
+                <p className="text-slate-500 leading-relaxed text-sm sm:text-base max-w-3xl">
+                  أدخل مقاسات الفتحات لديك (العرض والارتفاع بالسنتيمتر)، ثم اختر نوع القطاع والإضافات التي ترغب بها لكل بند. سيقوم النظام تلقائياً بحساب المساحات (المتر المربع) وعرض التكلفة الإجمالية بدقة وبشفافية تامة.
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-slate-500">
+                <span className="tabular-nums">
+                  رقم العرض:{' '}
+                  <strong data-testid="desktop-upvc-quote-number" className="text-[#171717] font-mono font-black">
+                    {upvcQuoteNumber}
+                  </strong>
                 </span>
-                بوابة GOLDEN HOME للتسعير التفاعلي
-              </h2>
-              <p className="text-slate-500 leading-relaxed text-base max-w-3xl">
-                أدخل مقاسات الفتحات لديك (العرض والارتفاع بالسنتيمتر)، ثم اختر نوع القطاع والإضافات التي ترغب بها لكل بند. سيقوم النظام تلقائياً بحساب المساحات (المتر المربع) وعرض التكلفة الإجمالية بدقة وبشفافية تامة.
-              </p>
+                <span aria-hidden="true">·</span>
+                <span>
+                  العميل:{' '}
+                  <strong className="text-[#171717] font-black">
+                    {customer.name?.trim() || 'عميل GOLDEN HOME'}
+                  </strong>
+                </span>
+                <span aria-hidden="true">·</span>
+                <span className="tabular-nums">
+                  عدد البنود: <strong className="text-[#171717] font-black">{calculations.itemsCalculated.length}</strong>
+                </span>
+              </div>
             </motion.div>
 
             <PricingTable profiles={profiles} addons={addons} />
@@ -1006,25 +1134,41 @@ export default function App() {
                 onOpenCustomersModal={() => setPasswordTarget('customers')}
                 onSaveCustomerToDirectory={handleSaveCustomerFromForm}
                 onSelectCustomer={handleSelectCustomer}
+                onOpenNewQuote={() => handleRequestNewQuote('upvc')}
               />
             </div>
 
             <div id="upvc-items-section" className="space-y-8 print:hidden">
-              <AnimatePresence mode="popLayout" initial={false}>
-                {calculations.itemsCalculated.map((item, index) => (
-                  <ItemCard 
-                    key={item.id}
-                    item={item}
-                    index={index}
-                    updateItem={updateItem}
-                    removeItem={removeItem}
-                    toggleAddon={toggleAddon}
-                    formatCurrency={formatCurrency}
-                    profiles={profiles}
-                    addons={addons}
-                  />
-                ))}
-              </AnimatePresence>
+              {calculations.itemsCalculated.length === 0 ? (
+                <div
+                  data-testid="desktop-upvc-empty-items-state"
+                  className="bg-white rounded-3xl border-2 border-dashed border-slate-300 p-8 text-center space-y-2"
+                >
+                  <Calculator size={34} className="mx-auto text-[#B88A35]" />
+                  <h3 className="text-base font-black text-[#171717]">
+                    لا توجد بنود مضافة في العرض الجديد حالياً
+                  </h3>
+                  <p className="text-xs font-bold text-slate-500">
+                    أدخل بيانات العميل الجديد ثم اضغط على «إضافة بند جديد (شباك / باب)» بالأسفل لبدء التسعير.
+                  </p>
+                </div>
+              ) : (
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {calculations.itemsCalculated.map((item, index) => (
+                    <ItemCard 
+                      key={item.id}
+                      item={item}
+                      index={index}
+                      updateItem={updateItem}
+                      removeItem={removeItem}
+                      toggleAddon={toggleAddon}
+                      formatCurrency={formatCurrency}
+                      profiles={profiles}
+                      addons={addons}
+                    />
+                  ))}
+                </AnimatePresence>
+              )}
             </div>
 
             <div className="mt-10 flex justify-center print:hidden">
@@ -1077,6 +1221,7 @@ export default function App() {
               doors={wpcDoors}
               summary={wpcSummary}
               pricing={wpcPricing}
+              quoteNumber={wpcQuoteNumber}
               formatCurrency={formatCurrency}
               onAddDoor={addNewWpcDoor}
               onRemoveDoor={removeWpcDoor}
@@ -1085,6 +1230,7 @@ export default function App() {
               onSelectPackage={handleSelectWpcPackage}
               onToggleAddon={handleToggleWpcAddon}
               onGoToWpcPreview={() => handleSelectStep('preview')}
+              onOpenNewQuote={() => handleRequestNewQuote('wpc')}
               customerFormSlot={
                 <CustomerForm
                   customer={wpcCustomer}
@@ -1093,6 +1239,7 @@ export default function App() {
                   onOpenCustomersModal={() => setPasswordTarget('customers')}
                   onSaveCustomerToDirectory={handleSaveWpcCustomerFromForm}
                   onSelectCustomer={handleSelectWpcCustomer}
+                  onOpenNewQuote={() => handleRequestNewQuote('wpc')}
                 />
               }
             />
@@ -1107,6 +1254,7 @@ export default function App() {
                 formatCurrency={formatCurrency}
                 profiles={profiles}
                 addons={addons}
+                quoteNumber={upvcQuoteNumber}
                 onBack={() => handleSelectStep('calc')}
               />
             </ErrorBoundary>
@@ -1119,6 +1267,7 @@ export default function App() {
                 customer={wpcCustomer}
                 summary={wpcSummary}
                 pricing={wpcPricing}
+                quoteNumber={wpcQuoteNumber}
                 formatCurrency={formatCurrency}
                 onBackToWpc={() => handleSelectStep('calc')}
               />
@@ -1230,6 +1379,17 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+
+      <NewQuoteConfirmModal
+        isOpen={Boolean(pendingNewQuoteSystem)}
+        systemName={pendingNewQuoteSystem === 'wpc' ? 'أبواب WPC' : 'UPVC'}
+        onCancel={() => setPendingNewQuoteSystem(null)}
+        onConfirm={() => {
+          if (pendingNewQuoteSystem) {
+            executeOpenNewQuote(pendingNewQuoteSystem, true);
+          }
+        }}
+      />
 
       {activeSystem === 'upvc' && activeStep === 'calc' && (
         <AiMekawyChat

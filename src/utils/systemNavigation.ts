@@ -156,6 +156,7 @@ export function detectSavedQuoteSystem(quote: Pick<SavedQuote, 'system' | 'items
 export function buildScopedSavedQuote(params: {
   id: string;
   name: string;
+  quoteNumber?: string;
   system: QuoteSystem;
   customer: CustomerInfo;
   items: QuoteItem[];
@@ -167,6 +168,7 @@ export function buildScopedSavedQuote(params: {
     return {
       id: params.id,
       name: params.name,
+      ...(params.quoteNumber ? { quoteNumber: params.quoteNumber } : {}),
       system: 'wpc',
       customer: params.customer,
       items: [],
@@ -178,6 +180,7 @@ export function buildScopedSavedQuote(params: {
   return {
     id: params.id,
     name: params.name,
+    ...(params.quoteNumber ? { quoteNumber: params.quoteNumber } : {}),
     system: 'upvc',
     customer: params.customer,
     items: params.items,

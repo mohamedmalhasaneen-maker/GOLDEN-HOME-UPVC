@@ -24,6 +24,7 @@ interface Props {
   formatCurrency: (value: number) => string;
   profiles: Record<string, Profile>;
   addons: Record<string, Addon>;
+  quoteNumber?: string;
   onBack?: () => void;
 }
 
@@ -1289,6 +1290,7 @@ export default function DetailedQuoteView({
   formatCurrency,
   profiles,
   addons,
+  quoteNumber: quoteNumberProp,
   onBack
 }: Props) {
   const [isExporting, setIsExporting] = React.useState(false);
@@ -1458,11 +1460,12 @@ export default function DetailedQuoteView({
     };
   }, [measureAndComputeScale, calculations, customer, totalPages, autoFit]);
 
-  const quoteNumber = React.useMemo(() => {
+  const fallbackQuoteNumber = React.useMemo(() => {
     const today = new Date();
     const random = Math.floor(100 + Math.random() * 900);
     return `QUOTE-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}-${random}`;
   }, []);
+  const quoteNumber = quoteNumberProp || fallbackQuoteNumber;
 
   const discountAmount = React.useMemo(() => {
     const amount =

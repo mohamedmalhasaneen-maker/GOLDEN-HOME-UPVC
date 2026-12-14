@@ -9,7 +9,8 @@ import {
   Users, 
   ChevronDown, 
   ChevronUp, 
-  UserCheck 
+  UserCheck,
+  FilePlus2 
 } from 'lucide-react';
 import { CustomerInfo, SavedCustomer } from '../../types';
 import { normalizePhoneNumber } from '../../firebase';
@@ -22,6 +23,7 @@ interface MobileCustomerFormProps {
   onOpenCustomersModal?: () => void;
   onSaveCustomerToDirectory?: () => Promise<void>;
   onSelectCustomer?: (customer: SavedCustomer) => void;
+  onOpenNewQuote?: () => void;
 }
 
 export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
@@ -30,7 +32,8 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
   savedCustomers = [],
   onOpenCustomersModal,
   onSaveCustomerToDirectory,
-  onSelectCustomer
+  onSelectCustomer,
+  onOpenNewQuote
 }) => {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -94,20 +97,34 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
       {/* Header */}
       <div 
         onClick={() => setIsOpen(!isOpen)}
-        className="bg-[#171717] text-white p-3.5 flex items-center justify-between cursor-pointer border-b-2 border-[#D6AD55]"
+        className="bg-[#171717] text-white p-3.5 flex flex-wrap items-center justify-between gap-2 cursor-pointer border-b-2 border-[#D6AD55]"
       >
-        <div className="flex items-center gap-2">
-          <span className="glass-icon-dark p-1 rounded-lg text-[#D6AD55] inline-flex items-center justify-center">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="glass-icon-dark p-1 rounded-lg text-[#D6AD55] inline-flex items-center justify-center shrink-0">
             <User size={16} />
           </span>
           <span className="font-black text-xs sm:text-sm">بيانات العميل والمعاينة</span>
           {customer.name?.trim() && (
-            <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.2 rounded-md truncate max-w-[120px]">
+            <span className="bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.2 rounded-md truncate max-w-[100px]">
               {customer.name}
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
+          {onOpenNewQuote && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenNewQuote();
+              }}
+              data-testid="mobile-customer-form-new-quote-btn"
+              className="text-[10.5px] font-black bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer whitespace-nowrap"
+            >
+              <FilePlus2 size={12} />
+              <span>فتح عرض سعر جديد</span>
+            </button>
+          )}
           {onOpenCustomersModal && (
             <button
               type="button"
@@ -115,7 +132,7 @@ export const MobileCustomerForm: React.FC<MobileCustomerFormProps> = ({
                 e.stopPropagation();
                 onOpenCustomersModal();
               }}
-              className="text-[10px] font-black bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] px-2.5 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer"
+              className="text-[10px] font-black bg-white/10 hover:bg-white/20 text-white px-2 py-1 rounded-lg flex items-center gap-1 transition cursor-pointer whitespace-nowrap"
             >
               <Users size={12} />
               <span>الدليل</span>

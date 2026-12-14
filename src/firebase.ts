@@ -158,7 +158,12 @@ export async function saveQuoteToCloud(quote: SavedQuote): Promise<void> {
     await setDoc(
       docRef,
       {
-        ...quote,
+        id: quote.id,
+        name: quote.name,
+        customer: quote.customer,
+        items: Array.isArray(quote.items) ? quote.items : [],
+        totalPrice: Number(quote.totalPrice) || 0,
+        date: quote.date || new Date().toLocaleDateString('ar-EG'),
         updatedAt: new Date().toISOString(),
         serverUpdatedAt: serverTimestamp(),
       },

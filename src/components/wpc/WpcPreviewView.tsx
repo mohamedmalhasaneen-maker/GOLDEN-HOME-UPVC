@@ -27,6 +27,7 @@ interface WpcPreviewViewProps {
   customer: CustomerInfo;
   summary: WpcCalculationSummary;
   pricing: WpcPricingConfig;
+  quoteNumber?: string;
   formatCurrency: (value: number) => string;
   onBackToWpc: () => void;
 }
@@ -108,6 +109,7 @@ export const WpcPreviewView: React.FC<WpcPreviewViewProps> = ({
   customer,
   summary,
   pricing,
+  quoteNumber: quoteNumberProp,
   formatCurrency,
   onBackToWpc,
 }) => {
@@ -137,11 +139,12 @@ export const WpcPreviewView: React.FC<WpcPreviewViewProps> = ({
     };
   }, []);
 
-  const wpcQuoteNumber = React.useMemo(() => {
+  const fallbackWpcQuoteNumber = React.useMemo(() => {
     const today = new Date();
     const random = Math.floor(100 + Math.random() * 900);
     return `WPC-${today.getFullYear()}${String(today.getMonth() + 1).padStart(2, '0')}-${random}`;
   }, []);
+  const wpcQuoteNumber = quoteNumberProp || fallbackWpcQuoteNumber;
 
   const doorPages = React.useMemo(() => {
     const list = summary.doorsCalculated;

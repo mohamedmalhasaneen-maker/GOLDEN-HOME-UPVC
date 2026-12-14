@@ -29,6 +29,7 @@ interface WpcCalculatorViewProps {
   doors: WpcDoorItem[];
   summary: WpcCalculationSummary;
   pricing: WpcPricingConfig;
+  quoteNumber: string;
   formatCurrency: (value: number) => string;
   onAddDoor: () => void;
   onRemoveDoor: (id: number) => void;
@@ -37,6 +38,7 @@ interface WpcCalculatorViewProps {
   onSelectPackage: (id: number, pkg: WpcPackageType) => void;
   onToggleAddon: (id: number, addonId: WpcAddonId) => void;
   onGoToWpcPreview: () => void;
+  onOpenNewQuote?: () => void;
   customerFormSlot?: React.ReactNode;
 }
 
@@ -45,6 +47,7 @@ export const WpcCalculatorView: React.FC<WpcCalculatorViewProps> = ({
   doors,
   summary,
   pricing,
+  quoteNumber,
   formatCurrency,
   onAddDoor,
   onRemoveDoor,
@@ -83,7 +86,7 @@ export const WpcCalculatorView: React.FC<WpcCalculatorViewProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={onGoToWpcPreview}
@@ -99,6 +102,13 @@ export const WpcCalculatorView: React.FC<WpcCalculatorViewProps> = ({
 
         {/* Linked Customer Reference Strip (unboxed clean metadata) */}
         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold text-slate-500">
+          <span className="tabular-nums">
+            رقم العرض:{' '}
+            <strong data-testid="wpc-quote-number" className="text-[#171717] font-mono font-black">
+              {quoteNumber}
+            </strong>
+          </span>
+          <span aria-hidden="true">·</span>
           <span>
             العميل:{' '}
             <strong className="text-[#171717] font-black">
@@ -135,6 +145,20 @@ export const WpcCalculatorView: React.FC<WpcCalculatorViewProps> = ({
 
       {/* Doors Cards List */}
       <div className="space-y-6">
+        {summary.doorsCalculated.length === 0 ? (
+          <div
+            data-testid="wpc-empty-doors-state"
+            className="bg-white rounded-3xl border-2 border-dashed border-slate-300 p-8 text-center space-y-2"
+          >
+            <DoorClosed size={36} className="mx-auto text-[#B88A35]" />
+            <h3 className="text-base font-black text-[#171717]">
+              لا توجد أبواب WPC مضافة في العرض الجديد حالياً
+            </h3>
+            <p className="text-xs font-bold text-slate-500">
+              يمكنك إدخال بيانات العميل ثم الضغط على زر «إضافة باب WPC جديد» بالأسفل لبدء تسعير الأبواب.
+            </p>
+          </div>
+        ) : (
         <AnimatePresence mode="popLayout" initial={false}>
           {summary.doorsCalculated.map((door, index) => {
             const doorNum = String(index + 1).padStart(2, '0');
@@ -580,6 +604,7 @@ export const WpcCalculatorView: React.FC<WpcCalculatorViewProps> = ({
             );
           })}
         </AnimatePresence>
+        )}
       </div>
 
       {/* Add Door Action */}
@@ -636,22 +661,30 @@ export const WpcCalculatorView: React.FC<WpcCalculatorViewProps> = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
-              {summary.doorsCalculated.map((d) => (
-                <tr key={d.id} className="font-bold">
-                  <td className="py-2.5 px-2 text-white">{d.title}</td>
-                  <td className="py-2.5 px-2 text-slate-200 tabular-nums">{d.sizeLabel}</td>
-                  <td className="py-2.5 px-2 text-slate-300">
-                    {d.packageType === 'inclusive' ? 'شامل' : 'توريد فقط'} ({formatCurrency(d.basePackagePrice)})
-                  </td>
-                  <td className="py-2.5 px-2 text-slate-300 tabular-nums">
-                    {d.addonsTotal > 0 ? `+${formatCurrency(d.addonsTotal)}` : 'بدون'}
-                  </td>
-                  <td className="py-2.5 px-2 text-center font-mono tabular-nums">{d.quantity}</td>
-                  <td className="py-2.5 px-2 text-left font-mono text-[#F1DDAA] tabular-nums">
-                    {formatCurrency(d.lineTotal)}
+              {summary.doorsCalculated.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-6 text-center text-slate-400 font-bold">
+                    لا توجد أبواب مضافة حالياً
                   </td>
                 </tr>
-              ))}
+              ) : (
+                summary.doorsCalculated.map((d) => (
+                  <tr key={d.id} className="font-bold">
+                    <td className="py-2.5 px-2 text-white">{d.title}</td>
+                    <td className="py-2.5 px-2 text-slate-200 tabular-nums">{d.sizeLabel}</td>
+                    <td className="py-2.5 px-2 text-slate-300">
+                      {d.packageType === 'inclusive' ? 'شامل' : 'توريد فقط'} ({formatCurrency(d.basePackagePrice)})
+                    </td>
+                    <td className="py-2.5 px-2 text-slate-300 tabular-nums">
+                      {d.addonsTotal > 0 ? `+${formatCurrency(d.addonsTotal)}` : 'بدون'}
+                    </td>
+                    <td className="py-2.5 px-2 text-center font-mono tabular-nums">{d.quantity}</td>
+                    <td className="py-2.5 px-2 text-left font-mono text-[#F1DDAA] tabular-nums">
+                      {formatCurrency(d.lineTotal)}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

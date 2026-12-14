@@ -1,5 +1,175 @@
 [
   {
+    "id": "1810112321945",
+    "name": "عرض سعر أبواب WPC (WPC-202612-001) - عميل WPC",
+    "quoteNumber": "WPC-202612-001",
+    "system": "wpc",
+    "customer": {
+      "name": "عميل WPC",
+      "phone": "",
+      "address": "",
+      "date": "2026-12-14",
+      "deliveryDate": "",
+      "discountType": "cash",
+      "discountValue": 0,
+      "notes": "",
+      "notesAmount": 0,
+      "additionalNotes": []
+    },
+    "items": [],
+    "wpcDoors": [
+      {
+        "id": 1,
+        "title": "باب WPC رقم 1",
+        "sizePreset": "80x215",
+        "packageType": "inclusive",
+        "addons": [],
+        "quantity": 1,
+        "isCollapsed": false
+      }
+    ],
+    "date": "١٤‏/١٢‏/٢٠٢٦",
+    "totalPrice": 9000
+  },
+  {
+    "id": "1810112321944",
+    "name": "عرض سعر UPVC (QUOTE-202612-001) - عميل اختبار",
+    "quoteNumber": "QUOTE-202612-001",
+    "system": "upvc",
+    "customer": {
+      "name": "عميل اختبار",
+      "phone": "",
+      "address": "",
+      "date": "2026-12-14",
+      "deliveryDate": "",
+      "discountType": "cash",
+      "discountValue": 0,
+      "notes": "",
+      "notesAmount": 0,
+      "additionalNotes": []
+    },
+    "items": [
+      {
+        "id": 1,
+        "title": "بند رقم 1 (مثال: شباك غرفه)",
+        "itemType": "window",
+        "width": 120,
+        "height": 120,
+        "profile": "newline",
+        "opening": "جرار",
+        "innerType": "glass",
+        "glassType": "أبيض شفاف",
+        "addons": [],
+        "quantity": 1
+      }
+    ],
+    "date": "١٤‏/١٢‏/٢٠٢٦",
+    "totalPrice": 4896
+  },
+  {
+    "id": "1810112321943",
+    "name": "عرض سعر UPVC (QUOTE-202612-001) - أحمد محمد",
+    "quoteNumber": "QUOTE-202612-001",
+    "system": "upvc",
+    "customer": {
+      "name": "أحمد محمد",
+      "phone": "",
+      "address": "",
+      "date": "2026-12-14",
+      "deliveryDate": "",
+      "discountType": "cash",
+      "discountValue": 0,
+      "notes": "",
+      "notesAmount": 0,
+      "additionalNotes": []
+    },
+    "items": [
+      {
+        "id": 1,
+        "title": "بند رقم 1 (مثال: شباك غرفه)",
+        "itemType": "window",
+        "width": 120,
+        "height": 120,
+        "profile": "newline",
+        "opening": "جرار",
+        "innerType": "glass",
+        "glassType": "أبيض شفاف",
+        "addons": [],
+        "quantity": 1
+      }
+    ],
+    "date": "١٤‏/١٢‏/٢٠٢٦",
+    "totalPrice": 4896
+  },
+  {
+    "id": "1810112321942",
+    "name": "عرض سعر أبواب WPC (WPC-202612-001) - عميل WPC محمي",
+    "quoteNumber": "WPC-202612-001",
+    "system": "wpc",
+    "customer": {
+      "name": "عميل WPC محمي",
+      "phone": "",
+      "address": "",
+      "date": "2026-12-14",
+      "deliveryDate": "",
+      "discountType": "cash",
+      "discountValue": 0,
+      "notes": "",
+      "notesAmount": 0,
+      "additionalNotes": []
+    },
+    "items": [],
+    "wpcDoors": [
+      {
+        "id": 1,
+        "title": "باب WPC رقم 1",
+        "sizePreset": "80x215",
+        "packageType": "inclusive",
+        "addons": [],
+        "quantity": 1,
+        "isCollapsed": false
+      }
+    ],
+    "date": "١٤‏/١٢‏/٢٠٢٦",
+    "totalPrice": 9000
+  },
+  {
+    "id": "1810112321941",
+    "name": "عرض سعر UPVC (QUOTE-202612-002) - أحمد محمد",
+    "quoteNumber": "QUOTE-202612-002",
+    "system": "upvc",
+    "customer": {
+      "name": "أحمد محمد",
+      "phone": "",
+      "address": "",
+      "date": "2026-12-14",
+      "deliveryDate": "",
+      "discountType": "cash",
+      "discountValue": 0,
+      "notes": "",
+      "notesAmount": 0,
+      "additionalNotes": []
+    },
+    "items": [
+      {
+        "id": 1797273115514,
+        "title": "بند رقم 1",
+        "itemType": "window",
+        "width": 100,
+        "height": 100,
+        "profile": "newline",
+        "opening": "جرار",
+        "innerType": "glass",
+        "glassType": "أبيض شفاف",
+        "addons": [],
+        "quantity": 1,
+        "isCollapsed": false
+      }
+    ],
+    "date": "١٤‏/١٢‏/٢٠٢٦",
+    "totalPrice": 3400
+  },
+  {
     "id": "1797073774401",
     "name": "عرض سعر تلقائي - ١٢‏/١٢‏/٢٠٢٦ ١١:٠٩ ص",
     "customer": {

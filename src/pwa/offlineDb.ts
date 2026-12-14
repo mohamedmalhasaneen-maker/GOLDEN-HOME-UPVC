@@ -31,6 +31,10 @@ export interface DraftQuoteState {
   wpcCustomer?: CustomerInfo;
   items: QuoteItem[];
   wpcDoors?: WpcDoorItem[];
+  upvcQuoteNumber?: string;
+  wpcQuoteNumber?: string;
+  upvcQuoteSeq?: number;
+  wpcQuoteSeq?: number;
   activeSystem?: QuoteSystem;
   upvcStep?: SystemStep;
   wpcStep?: SystemStep;

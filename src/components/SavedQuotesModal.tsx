@@ -43,10 +43,11 @@ export default function SavedQuotesModal({
     if (!q) return savedQuotes;
     return savedQuotes.filter((quote) => {
       const matchName = quote.name.toLowerCase().includes(q);
+      const matchNumber = (quote.quoteNumber || '').toLowerCase().includes(q);
       const matchCust = (quote.customer?.name || '').toLowerCase().includes(q);
       const matchPhone = (quote.customer?.phone || '').toLowerCase().includes(q);
       const matchDate = (quote.date || '').toLowerCase().includes(q);
-      return matchName || matchCust || matchPhone || matchDate;
+      return matchName || matchNumber || matchCust || matchPhone || matchDate;
     });
   }, [savedQuotes, searchQuery]);
 
@@ -239,6 +240,11 @@ export default function SavedQuotesModal({
                             >
                               {isWpcQuote ? 'WPC' : 'UPVC'}
                             </span>
+                            {quote.quoteNumber && (
+                              <span className="text-[10px] font-mono font-black bg-[#F1DDAA]/40 text-[#171717] border border-[#D6AD55]/45 px-2 py-0.5 rounded-lg">
+                                {quote.quoteNumber}
+                              </span>
+                            )}
                             <span className="text-[10px] sm:text-xs bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-lg flex items-center gap-1">
                               <Calendar size={11} />
                               {quote.date}

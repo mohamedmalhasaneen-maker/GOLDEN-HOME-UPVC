@@ -6,13 +6,11 @@ import {
   Calendar, 
   CheckCircle2, 
   Users, 
-  BookmarkCheck, 
-  Save, 
-  Check, 
   ChevronDown, 
   Sparkles,
   Search,
-  ExternalLink
+  ExternalLink,
+  FilePlus2
 } from 'lucide-react';
 import { CustomerInfo, SavedCustomer } from '../types';
 import { normalizePhoneNumber } from '../firebase';
@@ -25,6 +23,7 @@ interface Props {
   onOpenCustomersModal?: () => void;
   onSaveCustomerToDirectory?: () => Promise<void>;
   onSelectCustomer?: (customer: SavedCustomer) => void;
+  onOpenNewQuote?: () => void;
 }
 
 export default function CustomerForm({ 
@@ -33,7 +32,8 @@ export default function CustomerForm({
   savedCustomers = [], 
   onOpenCustomersModal, 
   onSaveCustomerToDirectory,
-  onSelectCustomer 
+  onSelectCustomer,
+  onOpenNewQuote 
 }: Props) {
   const [isSaving, setIsSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
@@ -116,8 +116,20 @@ export default function CustomerForm({
           </p>
         </div>
 
-        {/* Action Status Badge */}
+        {/* Action Status Badge & Open New Quote Button */}
         <div className="flex flex-wrap items-center gap-2.5">
+          {onOpenNewQuote && (
+            <button
+              type="button"
+              onClick={onOpenNewQuote}
+              data-testid="customer-form-new-quote-btn"
+              className="px-4 py-2 rounded-xl bg-[#D6AD55] hover:bg-[#B88A35] text-[#171717] border border-[#B88A35] text-xs font-black flex items-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap active:scale-95"
+            >
+              <FilePlus2 size={15} />
+              <span>فتح عرض سعر جديد</span>
+            </button>
+          )}
+
           <div className="hidden sm:flex items-center gap-1.5 py-1.5 px-3.5 bg-green-50 text-green-700 rounded-full text-xs font-black border border-green-200">
             <CheckCircle2 size={14} />
             جاهز للطباعة بالتفاصيل
